@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 
-const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { scanPath, scanText } = require('./lib/boundary-rules');
+const { runGit } = require('./lib/git');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2);
@@ -12,21 +12,8 @@ const staged = args.includes('--staged');
 const history = args.includes('--history');
 const MAX_BUFFER = 512 * 1024 * 1024;
 
-function git(args, { encoding = 'utf8', input } = {}) {
-  const options = {
-    cwd: ROOT,
-    input,
-    maxBuffer: MAX_BUFFER,
-    windowsHide: true,
-  };
-  if (encoding) options.encoding = encoding;
-  const result = spawnSync('git', args, options);
-  if (result.error) throw result.error;
-  if (result.status !== 0) {
-    const stderr = result.stderr ? result.stderr.toString() : '';
-    throw new Error(`git ${args.join(' ')} failed${stderr ? `: ${stderr.trim()}` : ''}`);
-  }
-  return result.stdout;
+function git(args, options = {}) {
+  return runGit(ROOT, args, { maxBuffer: MAX_BUFFER, ...options }).stdout;
 }
 
 function scanBuffer(buffer, filePath, source) {

@@ -1,12 +1,7 @@
 'use strict';
 
-const { SUPPORTED_LOCALES, DEFAULT_LOCALE, LANGUAGE_PREFERENCES, LOCALE_FILE } = require('./constants');
-const {
-  isLanguagePreference,
-  normalizeLocale,
-  resolveLocale,
-  normalizePreference,
-} = require('./locale');
+const { SUPPORTED_LOCALES, DEFAULT_LOCALE } = require('./constants');
+const { normalizeLocale, resolveLocale } = require('./locale');
 const { loadMessages } = require('./messages');
 const { createTranslator } = require('./translator');
 const { LocaleManager } = require('./locale-manager');
@@ -24,12 +19,8 @@ function createTranslatorForLocale(locale) {
 module.exports = {
   SUPPORTED_LOCALES,
   DEFAULT_LOCALE,
-  LANGUAGE_PREFERENCES,
-  LOCALE_FILE,
-  isLanguagePreference,
   normalizeLocale,
   resolveLocale,
-  normalizePreference,
   loadMessages,
   createTranslator,
   createTranslatorForLocale,

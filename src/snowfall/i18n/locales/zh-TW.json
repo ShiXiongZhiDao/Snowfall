@@ -153,8 +153,7 @@
     "introTitle": "裝扮你的資料夾",
     "introText": "挑一款樣式，再把資料夾拖到下面。點一下就能恢復原樣。",
     "drop": "把資料夾拖到這裡",
-    "or": "或者",
-    "choose": "選擇資料夾…",
+    "choose": "或選擇資料夾…",
     "decoratedHeader": "已裝飾",
     "restoreAll": "全部恢復",
     "restore": "恢復",
@@ -162,7 +161,8 @@
     "missing": "找不到資料夾——恢復後可移除記錄",
     "decorated_one": "已裝飾 {count} 個資料夾 🎄",
     "decorated_other": "已裝飾 {count} 個資料夾 🎄",
-    "skipped": "跳過 {count} 個：{error}",
+    "skipped_one": "跳過 {count} 個：{error}",
+    "skipped_other": "跳過 {count} 個：{error}",
     "allRestored": "已恢復所有資料夾",
     "restoreFailed": "無法恢復：{error}",
     "error": "出問題了：{error}",
@@ -180,16 +180,11 @@
   },
   "tray": {
     "open": "開啟雪落…",
-    "bury": "把桌面埋起來",
     "plow": "立即派出鏟雪車",
     "clear": "立即清除積雪",
     "wake": "恢復降雪",
-    "snooze": "暫停降雪",
     "snooze15": "15 分鐘",
-    "snooze60": "1 小時",
-    "snoozeTomorrow": "到明天早上",
-    "snowEnabled": "啟用降雪",
-    "quit": "結束雪落"
+    "snowEnabled": "啟用降雪"
   },
   "dialog": {
     "chooseFolders": "選擇要裝飾的資料夾",

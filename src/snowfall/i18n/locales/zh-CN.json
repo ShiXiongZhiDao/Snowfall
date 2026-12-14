@@ -153,8 +153,7 @@
     "introTitle": "装扮你的文件夹",
     "introText": "挑一款样式，再把文件夹拖到下面。点一下就能恢复原样。",
     "drop": "把文件夹拖到这里",
-    "or": "或者",
-    "choose": "选择文件夹…",
+    "choose": "或选择文件夹…",
     "decoratedHeader": "已装饰",
     "restoreAll": "全部恢复",
     "restore": "恢复",
@@ -162,7 +161,8 @@
     "missing": "找不到文件夹——恢复后可移除记录",
     "decorated_one": "已装饰 {count} 个文件夹 🎄",
     "decorated_other": "已装饰 {count} 个文件夹 🎄",
-    "skipped": "跳过 {count} 个：{error}",
+    "skipped_one": "跳过 {count} 个：{error}",
+    "skipped_other": "跳过 {count} 个：{error}",
     "allRestored": "已恢复所有文件夹",
     "restoreFailed": "无法恢复：{error}",
     "error": "出问题了：{error}",
@@ -180,16 +180,11 @@
   },
   "tray": {
     "open": "打开雪落…",
-    "bury": "把桌面埋起来",
     "plow": "立即派出扫雪车",
     "clear": "立即清除积雪",
     "wake": "恢复降雪",
-    "snooze": "暂停降雪",
     "snooze15": "15 分钟",
-    "snooze60": "1 小时",
-    "snoozeTomorrow": "到明天早上",
-    "snowEnabled": "启用降雪",
-    "quit": "退出雪落"
+    "snowEnabled": "启用降雪"
   },
   "dialog": {
     "chooseFolders": "选择要装饰的文件夹",

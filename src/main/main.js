@@ -325,23 +325,23 @@ function updateTrayMenu() {
   const menu = Menu.buildFromTemplate([
     { label: t('tray.open'), click: showPanel },
     { type: 'separator' },
-    { label: t('tray.bury'), click: () => action('bury') },
+    { label: t('panel.weather.buryTitle'), click: () => action('bury') },
     { label: t('tray.plow'), click: () => action('plow') },
     { label: t('tray.clear'), click: () => action('clear') },
     { type: 'separator' },
     snoozed
       ? { label: t('tray.wake'), click: () => action('wake') }
       : {
-        label: t('tray.snooze'),
+        label: t('panel.weather.snoozeTitle'),
         submenu: [
           { label: t('tray.snooze15'), click: () => setSnooze(15) },
-          { label: t('tray.snooze60'), click: () => setSnooze(60) },
-          { label: t('tray.snoozeTomorrow'), click: () => setSnooze('tomorrow') },
+          { label: t('panel.weather.snoozeOption60'), click: () => setSnooze(60) },
+          { label: t('panel.weather.snoozeOptionTomorrow'), click: () => setSnooze('tomorrow') },
         ],
       },
     { label: t('tray.snowEnabled'), type: 'checkbox', checked: settings.get('enabled'), click: (i) => applySetting('enabled', i.checked) },
     { type: 'separator' },
-    { label: t('tray.quit'), click: () => { quitting = true; app.quit(); } },
+    { label: t('panel.footer.quit'), click: () => { quitting = true; app.quit(); } },
   ]);
   tray._menu = menu;
 }

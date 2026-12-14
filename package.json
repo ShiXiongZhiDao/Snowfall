@@ -13,6 +13,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
+    "build": "electron-builder --dir --config.electronDist=node_modules/electron/dist",
     "assets": "electron scripts/gen-assets.js",
     "dist:mac": "electron-builder --mac --arm64 --x64",
     "dist:win": "electron-builder --win",

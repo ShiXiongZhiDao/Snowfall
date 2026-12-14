@@ -15,7 +15,7 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 - Keep the Frostline repository as the `upstream` remote (`https://github.com/Yvsleyen00941/Frostline.git`).
 - The recorded upstream base is `upstreamBaseline` in [`scripts/snowfall/upstream-boundary.json`](scripts/snowfall/upstream-boundary.json). Update it only after an intentional upstream sync has been merged and verified.
 - Keep the internal Electron identity stable: package name, productName, appId, Windows AppUserModelId, userData directory and login-item identity. User-facing names come from locale resources instead.
-- Snowfall-only files belong under Snowfall-owned locations: `src/snowfall/`, `scripts/snowfall/`, `tests/snowfall/`, `.github/workflows/`, `.githooks/`, and this file.
+- Snowfall-only files belong under Snowfall-owned locations: `src/snowfall/`, `scripts/snowfall/`, `tests/snowfall/`, `.github/workflows/`, `.githooks/`, `.gitattributes`, and this file.
 - Do not modify the snow engine, renderer, window detection, folder icon service or other upstream core files. When a seam in an upstream UI file is unavoidable, keep the diff minimal, mark it clearly and add the path to the allowlist.
 - Every modified upstream file must be listed in [`scripts/snowfall/upstream-boundary.json`](scripts/snowfall/upstream-boundary.json) and recorded in the private upstream patch log before release. A change outside the allowlist or a deletion of an upstream file fails `npm run check:upstream`.
 - Existing user configuration must be preserved. Add new preferences in a separate file or in a backward-compatible way; migrations must be additive.
@@ -24,7 +24,7 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 ## Localization
 
 - The only translation entry point is `src/snowfall/i18n`. UI code must not read locale JSON directly.
-- User-visible text goes through `t('semantic.key')` or `data-i18n` / `data-i18n-title` / `data-i18n-alt` attributes. Do not use English source text as the key.
+- User-visible text goes through `t('semantic.key')` or `data-i18n` / `data-i18n-title` / `data-i18n-placeholder` / `data-i18n-aria-label` / `data-i18n-alt` attributes. Do not use English source text as the key.
 - Every key must exist in every supported locale (`zh-CN`, `zh-TW`, `en-US`) with the same interpolation placeholders. Keep plural markers (`_one`, `_other`) paired.
 - The only translated copy allowed to name Frostline is the dedicated `about.origin` upstream-attribution sentence. Every other user-facing value keeps Snowfall/雪落 as the display brand.
 - The default locale follows the system language; a manual choice takes priority and is stored separately from snow settings. Switching must not require a restart.

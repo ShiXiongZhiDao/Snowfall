@@ -81,10 +81,6 @@ function listSourceFiles(dir, out = []) {
   return out;
 }
 
-function hasExactKey(messages, key) {
-  return messages.has(key);
-}
-
 function hasUsableKey(messages, key) {
   return messages.has(key) || (messages.has(`${key}_one`) && messages.has(`${key}_other`));
 }
@@ -147,7 +143,7 @@ function parseAttributes(raw) {
 
 function checkHtml(filePath, html) {
   for (const match of html.matchAll(/\bdata-i18n(?:-title|-placeholder|-aria-label|-alt)?\s*=\s*"([^"]+)"/g)) {
-    if (!hasExactKey(referenceMessages, match[1])) {
+    if (!referenceMessages.has(match[1])) {
       addError(`${rel(filePath)}: unknown data-i18n key: ${match[1]}`);
     }
   }
@@ -235,7 +231,7 @@ const folderArtFile = path.join(ROOT, 'src', 'panel', 'folderArt.js');
 if (fs.existsSync(folderArtFile)) {
   const folderArt = fs.readFileSync(folderArtFile, 'utf8');
   for (const match of folderArt.matchAll(/\{\s*id:\s*['"]([^'"]+)['"]/g)) {
-    if (!hasExactKey(reference, `folderStyles.${match[1]}`)) {
+    if (!reference.has(`folderStyles.${match[1]}`)) {
       addError(`${rel(folderArtFile)}: folder style "${match[1]}" has no folderStyles.${match[1]} translation`);
     }
   }

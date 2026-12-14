@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const vm = require('node:vm');
 const {
   SUPPORTED_LOCALES,
   LocaleManager,
@@ -78,6 +79,8 @@ test('translator interpolates, pluralizes and never returns undefined', () => {
   assert.equal(zhTw.t('duration.minutes', { count: 15 }), '15 分鐘');
   assert.equal(en.t('folders.decorated', { count: 1 }), 'Decorated 1 folder 🎄');
   assert.equal(en.t('folders.decorated', { count: 2 }), 'Decorated 2 folders 🎄');
+  assert.equal(en.t('folders.skipped', { count: 1, error: 'Not a folder' }), 'Skipped 1 folder: Not a folder');
+  assert.equal(en.t('folders.skipped', { count: 2, error: 'Not a folder' }), 'Skipped 2 folders: Not a folder');
   assert.equal(zh.t('folders.decorated', { count: 2 }), '已装饰 2 个文件夹 🎄');
   assert.equal(zhTw.t('folders.decorated', { count: 2 }), '已裝飾 2 個資料夾 🎄');
   assert.equal(en.t('panel.status.depth', { mood: 'Blizzard!', depth: '3.4', unit: 'cm' }), 'Blizzard! · 3.4 cm on your desk');
@@ -89,14 +92,29 @@ test('translator interpolates, pluralizes and never returns undefined', () => {
   assert.equal(createTranslator({ locale: 'en-US', messages: { greeting: 'Hello {name}' } }).t('greeting', { name: 'Ada' }), 'Hello Ada');
 });
 
+test('shared i18n core exposes its browser globals for the dev preview', () => {
+  const context = vm.createContext({});
+  for (const file of ['constants.js', 'locale.js', 'translator.js']) {
+    const filePath = path.join(__dirname, '..', '..', 'src', 'snowfall', 'i18n', file);
+    vm.runInContext(fs.readFileSync(filePath, 'utf8'), context, { filename: file });
+  }
+  assert.equal(context.SnowfallI18nLocale.normalizeLocale('zh-Hant-HK'), 'zh-TW');
+  assert.equal(context.SnowfallI18nConstants.LANGUAGE_PREFERENCES.includes('zh-TW'), true);
+  const translator = context.SnowfallI18nTranslator.createTranslator({
+    locale: 'en-US',
+    messages: { folders: { skipped_one: 'Skipped {count} folder: {error}', skipped_other: 'Skipped {count} folders: {error}' } },
+  });
+  assert.equal(translator.t('folders.skipped', { count: 2, error: 'Not a folder' }), 'Skipped 2 folders: Not a folder');
+});
+
 test('localized messages fall back to English when a key is absent', () => {
   const translator = createTranslator({
     locale: 'zh-CN',
     messages: { app: { name: '雪落' } },
-    fallbackMessages: { app: { name: 'Snowfall' }, tray: { quit: 'Quit Snowfall' } },
+    fallbackMessages: { app: { name: 'Snowfall' }, panel: { footer: { quit: 'Quit Snowfall' } } },
   });
   assert.equal(translator.t('app.name'), '雪落');
-  assert.equal(translator.t('tray.quit'), 'Quit Snowfall');
+  assert.equal(translator.t('panel.footer.quit'), 'Quit Snowfall');
   assert.equal(translator.t('no.such.key'), 'no.such.key');
 });
 

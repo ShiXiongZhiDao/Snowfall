@@ -4,70 +4,55 @@ window.frost = (() => {
   const folders = [{ path: '/Users/you/Pictures/Photos 2026', name: 'Photos 2026', styleId: 'snowcap', appliedAt: 3, exists: true }, { path: '/Users/you/Documents/Gifts', name: 'Gifts', styleId: 'gift', appliedAt: 2, exists: true }, { path: '/Users/you/Desktop/Cabin trip', name: 'Cabin trip', styleId: 'cabin', appliedAt: 1, exists: true }];
   const params = new URLSearchParams(location.search);
   const platform = params.get('platform') || 'darwin';
-  const preferences = ['system', 'zh-CN', 'zh-TW', 'en-US'];
   const h = {};
   const resources = {};
-  let preference = preferences.includes(params.get('lang')) ? params.get('lang') : 'system';
+  let preference = 'system';
   let locale = 'en-US';
-  let pluralRules = new Intl.PluralRules(locale);
+  let translator = null;
 
-  // snowfall: browser-only preview bridge. Production uses the Electron preload,
-  // which delegates to the same shared i18n modules as the main process.
-  function normalizeLocale(value) {
-    const raw = String(value || '').trim().replace(/_/g, '-').toLowerCase();
-    if (!raw) return 'en-US';
-    const parts = raw.split('-');
-    if (parts[0] !== 'zh') return 'en-US';
-    if (parts.includes('hant') || parts.includes('cht')) return 'zh-TW';
-    if (parts.includes('hans') || parts.includes('chs')) return 'zh-CN';
-    if (parts.includes('tw') || parts.includes('hk') || parts.includes('mo')) return 'zh-TW';
-    return 'zh-CN';
+  // snowfall: browser-only preview bridge. It loads the same constants, locale
+  // and translator modules used by the main process instead of mirroring them.
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(script);
+    });
   }
-  function resolveLocale() {
-    return preferences.includes(preference) && preference !== 'system'
-      ? preference
-      : normalizeLocale(navigator.language || 'en-US');
-  }
-  function getPath(bundle, key) {
-    let cursor = bundle;
-    for (const part of String(key).split('.')) {
-      if (cursor && typeof cursor === 'object' && Object.prototype.hasOwnProperty.call(cursor, part)) cursor = cursor[part];
-      else return undefined;
-    }
-    return cursor;
-  }
-  function translate(key, values = {}) {
-    const candidates = [];
-    if (typeof values.count === 'number') {
-      const category = pluralRules.select(values.count);
-      candidates.push(`${key}_${category}`);
-      if (category !== 'other') candidates.push(`${key}_other`);
-    }
-    candidates.push(key);
-    let template;
-    for (const bundle of [resources[locale], resources['en-US']]) {
-      if (!bundle) continue;
-      for (const candidate of candidates) {
-        const value = getPath(bundle, candidate);
-        if (typeof value === 'string') { template = value; break; }
-      }
-      if (template !== undefined) break;
-    }
-    if (template === undefined) return String(key);
-    return template.replace(/\{(\w+)\}/g, (_match, name) => (Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : ''));
-  }
+  const coreReady = [
+    '/src/snowfall/i18n/constants.js',
+    '/src/snowfall/i18n/locale.js',
+    '/src/snowfall/i18n/translator.js',
+  ].reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve());
+
   function languageState() { return { preference, locale }; }
+  function rebuildTranslator() {
+    if (!resources[locale]) return;
+    translator = window.SnowfallI18nTranslator.createTranslator({
+      locale,
+      messages: resources[locale],
+      fallbackMessages: resources['en-US'],
+    });
+  }
+  function resolvePreferredLocale() {
+    return window.SnowfallI18nLocale.resolveLocale(preference, navigator.language || 'en-US');
+  }
   function broadcastState() { h['panel:state'] && h['panel:state']({ settings, runtime, language: languageState() }); }
-  const ready = Promise.all([
+
+  const ready = coreReady.then(() => Promise.all([
     fetch('/src/snowfall/i18n/locales/en-US.json').then((response) => response.json()),
     fetch('/src/snowfall/i18n/locales/zh-CN.json').then((response) => response.json()),
     fetch('/src/snowfall/i18n/locales/zh-TW.json').then((response) => response.json()),
-  ]).then(([en, zhCn, zhTw]) => {
+  ])).then(([en, zhCn, zhTw]) => {
     resources['en-US'] = en;
     resources['zh-CN'] = zhCn;
     resources['zh-TW'] = zhTw;
-    locale = resolveLocale();
-    pluralRules = new Intl.PluralRules(locale);
+    const requested = params.get('lang');
+    preference = window.SnowfallI18nConstants.LANGUAGE_PREFERENCES.includes(requested) ? requested : 'system';
+    locale = resolvePreferredLocale();
+    rebuildTranslator();
   });
 
   return {
@@ -87,16 +72,17 @@ window.frost = (() => {
     quit: () => {},
     i18n: {
       locale: () => locale,
-      t: (key, values) => translate(key, values),
+      t: (key, values) => (translator ? translator.t(key, values) : String(key)),
       setLocale: (nextLocale) => {
-        locale = normalizeLocale(nextLocale);
-        pluralRules = new Intl.PluralRules(locale);
+        if (!window.SnowfallI18nLocale) return;
+        locale = window.SnowfallI18nLocale.normalizeLocale(nextLocale);
+        rebuildTranslator();
       },
       setLanguage: async (nextPreference) => {
         await ready;
-        preference = preferences.includes(nextPreference) ? nextPreference : 'system';
-        locale = resolveLocale();
-        pluralRules = new Intl.PluralRules(locale);
+        preference = window.SnowfallI18nConstants.LANGUAGE_PREFERENCES.includes(nextPreference) ? nextPreference : 'system';
+        locale = resolvePreferredLocale();
+        rebuildTranslator();
         broadcastState();
         return languageState();
       },

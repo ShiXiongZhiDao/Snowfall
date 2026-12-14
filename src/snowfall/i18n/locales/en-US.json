@@ -153,8 +153,7 @@
     "introTitle": "Dress up your folders",
     "introText": "Pick a look, then drop folders below. One click puts them back.",
     "drop": "Drop folders here",
-    "or": "or",
-    "choose": "choose folders…",
+    "choose": "or choose folders…",
     "decoratedHeader": "Decorated",
     "restoreAll": "Restore all",
     "restore": "Restore",
@@ -162,7 +161,8 @@
     "missing": "Folder not found – restore to forget it",
     "decorated_one": "Decorated {count} folder 🎄",
     "decorated_other": "Decorated {count} folders 🎄",
-    "skipped": "Skipped {count}: {error}",
+    "skipped_one": "Skipped {count} folder: {error}",
+    "skipped_other": "Skipped {count} folders: {error}",
     "allRestored": "All folders restored",
     "restoreFailed": "Could not restore: {error}",
     "error": "Something went wrong: {error}",
@@ -180,16 +180,11 @@
   },
   "tray": {
     "open": "Open Snowfall…",
-    "bury": "Bury my desktop",
     "plow": "Trigger plow now",
     "clear": "Clear snow now",
     "wake": "Wake up (stop snoozing)",
-    "snooze": "Snooze",
     "snooze15": "15 minutes",
-    "snooze60": "1 hour",
-    "snoozeTomorrow": "Until tomorrow",
-    "snowEnabled": "Snow enabled",
-    "quit": "Quit Snowfall"
+    "snowEnabled": "Snow enabled"
   },
   "dialog": {
     "chooseFolders": "Choose folders to decorate",

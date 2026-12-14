@@ -1,23 +1,15 @@
 #!/usr/bin/env node
 'use strict';
 
-const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { runGit } = require('./lib/git');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST_FILE = path.join(__dirname, 'upstream-boundary.json');
 
-function git(args, { encoding = 'utf8', input, allowFailure = false } = {}) {
-  const options = { cwd: ROOT, input, maxBuffer: 64 * 1024 * 1024, windowsHide: true };
-  if (encoding) options.encoding = encoding;
-  const result = spawnSync('git', args, options);
-  if (result.error) throw result.error;
-  if (result.status !== 0 && !allowFailure) {
-    const stderr = result.stderr ? result.stderr.toString() : '';
-    throw new Error(`git ${args.join(' ')} failed${stderr ? `: ${stderr.trim()}` : ''}`);
-  }
-  return result;
+function git(args, options = {}) {
+  return runGit(ROOT, args, { maxBuffer: 64 * 1024 * 1024, ...options });
 }
 
 function matchesPrefix(filePath, prefix) {

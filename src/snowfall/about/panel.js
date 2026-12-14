@@ -81,6 +81,15 @@ if (support) {
     image.addEventListener('load', () => requestAnimationFrame(revealSupport));
     image.addEventListener('error', () => requestAnimationFrame(revealSupport));
   }
+  // The account banner sits above the support block; a late banner load or
+  // failure shifts the support block down, so keep it visible while open.
+  if (accountImage) {
+    for (const event of ['load', 'error']) {
+      accountImage.addEventListener(event, () => {
+        if (support.open) requestAnimationFrame(revealSupport);
+      });
+    }
+  }
 }
 
 const api = window.frost;
