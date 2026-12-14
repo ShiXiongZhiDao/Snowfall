@@ -1,11 +1,22 @@
 'use strict';
 const {
-  app, BrowserWindow, Tray, Menu, screen, ipcMain, powerMonitor, nativeImage, dialog,
+  app, BrowserWindow, Tray, Menu, screen, ipcMain, powerMonitor, nativeImage, dialog, shell,
 } = require('electron');
 const path = require('path');
 const { Store } = require('./store');
-const DEFAULTS = require('../shared/defaults');
+const { DEFAULTS, applyLaunchAtLogin } = require('../snowfall/settings');
 const { FolderCustomizer } = require('./folders');
+// snowfall: all display-language plumbing lives under src/snowfall/i18n.
+const { LocaleManager } = require('../snowfall/i18n');
+// snowfall: About-tab links are opened in the system browser from a fixed allowlist.
+const { getAboutLink } = require('../snowfall/about/links');
+// snowfall: native signed-update flow; electron-updater is configured before any check.
+const { UpdateService } = require('../snowfall/update/service');
+const { UpdatePreferences } = require('../snowfall/update/preferences');
+const { autoUpdater: updateUpdater, loadError: updateLoadError } = require('../snowfall/update/electron-updater-adapter');
+const { UPDATE_EVENTS, UPDATE_IPC, UPDATE_STATUS } = require('../snowfall/update/constants');
+const { releaseTagUrl, releasesPageUrl } = require('../snowfall/update/release-url');
+const { isPortableEnvironment } = require('../snowfall/update/platform');
 
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -20,12 +31,15 @@ if (!app.requestSingleInstanceLock()) {
 
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
-if (isWin) app.setAppUserModelId('app.frostline');
+if (isWin) app.setAppUserModelId('com.shixiongzhidao.snowfall');
 if (isMac && app.dock) app.dock.hide();
 
-let settings, state, folders;
+let settings, state, folders, localeManager;
+let updateService = null;
+let updateTrayKey = '';
 let tray = null;
 let panel = null;
+let panelLoaded = false;
 let panelVisibleSince = 0;
 let dialogOpen = false;
 const overlays = new Map(); // displayId -> { win, display, stats }
@@ -35,6 +49,8 @@ let quitting = false;
 const now = () => Date.now();
 const send = (win, ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
 const broadcast = (ch, data) => { for (const { win } of overlays.values()) send(win, ch, data); };
+// snowfall: main-process UI (tray, native dialogs) translates through the locale manager.
+const t = (key, params) => localeManager.t(key, params);
 
 function displayInfo(d) {
   return {
@@ -60,7 +76,19 @@ function runtimeState() {
 }
 
 function pushStateToPanel() {
-  send(panel, 'panel:state', { settings: settings.all(), runtime: runtimeState() });
+  send(panel, 'panel:state', {
+    settings: settings.all(),
+    runtime: runtimeState(),
+    language: localeManager.state(),
+  });
+}
+
+// snowfall: live language switch. The preference lives outside settings.json.
+function setLanguagePreference(preference) {
+  const language = localeManager.setPreference(preference);
+  updateTrayMenu();
+  pushStateToPanel();
+  return language;
 }
 
 // ------------------------------------------------------------------ overlays
@@ -205,9 +233,7 @@ function applySetting(key, value) {
     if (value) wake();
     else command('snooze');
   }
-  if (key === 'launchAtLogin') {
-    try { app.setLoginItemSettings({ openAtLogin: !!value, openAsHidden: true }); } catch { /* unsupported */ }
-  }
+  if (key === 'launchAtLogin') applyLaunchAtLogin(app, value);
   broadcast('overlay:settings', settings.all());
   pushStateToPanel();
   updateTrayMenu();
@@ -241,6 +267,8 @@ function createPanel() {
   });
   panel.setAlwaysOnTop(true, 'pop-up-menu');
   if (isMac) panel.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+  panelLoaded = false;
+  panel.webContents.once('did-finish-load', () => { panelLoaded = true; });
   panel.loadFile(path.join(ROOT, 'panel', 'index.html'), { query: { platform: process.platform } });
   panel.on('blur', () => {
     if (dialogOpen || DEV) return;
@@ -282,6 +310,24 @@ function showPanel() {
   send(panel, 'panel:shown');
 }
 
+function openUpdateSettings() {
+  if (!panel) createPanel();
+  const open = () => {
+    showPanel();
+    send(panel, UPDATE_EVENTS.OPEN_SETTINGS);
+  };
+  if (!panelLoaded) panel.webContents.once('did-finish-load', open);
+  else open();
+}
+
+function onUpdateState(updateState) {
+  send(panel, UPDATE_EVENTS.STATE, updateState);
+  const key = `${updateState.status}|${updateState.availableVersion || ''}`;
+  if (key === updateTrayKey) return;
+  updateTrayKey = key;
+  updateTrayMenu();
+}
+
 function hidePanel() {
   if (panel && panel.isVisible()) panel.hide();
 }
@@ -304,33 +350,44 @@ function trayImage() {
 function updateTrayMenu() {
   if (!tray) return;
   const snoozed = isSnoozed();
+  tray.setToolTip(t('app.name'));
+  const updateState = updateService ? updateService.getState() : null;
+  const updateItem = updateState
+    && updateState.supported
+    && updateState.availableVersion
+    && [UPDATE_STATUS.AVAILABLE, UPDATE_STATUS.DOWNLOADED].includes(updateState.status)
+    ? (updateState.status === UPDATE_STATUS.AVAILABLE
+      ? { label: t('update.tray.available', { version: updateState.availableVersion }), click: openUpdateSettings }
+      : { label: t('update.tray.ready', { version: updateState.availableVersion }), click: openUpdateSettings })
+    : null;
+  // snowfall: tray labels are localized; this menu is rebuilt after a language change.
   const menu = Menu.buildFromTemplate([
-    { label: 'Open Frostline…', click: showPanel },
+    { label: t('tray.open'), click: showPanel },
+    ...(updateItem ? [updateItem] : []),
     { type: 'separator' },
-    { label: 'Bury my desktop', click: () => action('bury') },
-    { label: 'Trigger plow now', click: () => action('plow') },
-    { label: 'Clear snow now', click: () => action('clear') },
+    { label: t('panel.weather.buryTitle'), click: () => action('bury') },
+    { label: t('tray.plow'), click: () => action('plow') },
+    { label: t('tray.clear'), click: () => action('clear') },
     { type: 'separator' },
     snoozed
-      ? { label: 'Wake up (stop snoozing)', click: () => action('wake') }
+      ? { label: t('tray.wake'), click: () => action('wake') }
       : {
-        label: 'Snooze',
+        label: t('panel.weather.snoozeTitle'),
         submenu: [
-          { label: '15 minutes', click: () => setSnooze(15) },
-          { label: '1 hour', click: () => setSnooze(60) },
-          { label: 'Until tomorrow', click: () => setSnooze('tomorrow') },
+          { label: t('tray.snooze15'), click: () => setSnooze(15) },
+          { label: t('panel.weather.snoozeOption60'), click: () => setSnooze(60) },
+          { label: t('panel.weather.snoozeOptionTomorrow'), click: () => setSnooze('tomorrow') },
         ],
       },
-    { label: 'Snow enabled', type: 'checkbox', checked: settings.get('enabled'), click: (i) => applySetting('enabled', i.checked) },
+    { label: t('tray.snowEnabled'), type: 'checkbox', checked: settings.get('enabled'), click: (i) => applySetting('enabled', i.checked) },
     { type: 'separator' },
-    { label: 'Quit Frostline', click: () => { quitting = true; app.quit(); } },
+    { label: t('panel.footer.quit'), click: () => { quitting = true; app.quit(); } },
   ]);
   tray._menu = menu;
 }
 
 function createTray() {
   tray = new Tray(trayImage());
-  tray.setToolTip('Frostline');
   updateTrayMenu();
   tray.on('click', togglePanel);
   tray.on('right-click', () => tray.popUpContextMenu(tray._menu));
@@ -384,7 +441,13 @@ function registerIpc() {
     if (o && !isActive()) o.win.hide();
   });
 
-  ipcMain.handle('panel:get', () => ({ settings: settings.all(), runtime: runtimeState(), platform: process.platform, version: app.getVersion() }));
+  ipcMain.handle('panel:get', () => ({
+    settings: settings.all(),
+    runtime: runtimeState(),
+    platform: process.platform,
+    version: app.getVersion(),
+    language: localeManager.state(),
+  }));
   ipcMain.handle('panel:stats', () => {
     let area = 0, maxDepth = 0, fps = 0, n = 0, flakes = 0, plows = 0;
     for (const o of overlays.values()) {
@@ -399,14 +462,36 @@ function registerIpc() {
   ipcMain.on('panel:action', (_e, name, arg) => action(name, arg));
   ipcMain.on('panel:hide', hidePanel);
   ipcMain.on('panel:quit', () => { quitting = true; app.quit(); });
+  // snowfall: the panel asks main to persist and apply a language preference.
+  ipcMain.handle('snowfall:set-language', (_e, preference) => setLanguagePreference(preference));
+  ipcMain.handle('snowfall:open-about-link', async (_e, id) => {
+    const url = getAboutLink(id);
+    if (!url) throw new Error('Unknown about link');
+    await shell.openExternal(url);
+  });
+  // snowfall: native signed updates; renderer can only trigger fixed operations.
+  ipcMain.handle(UPDATE_IPC.GET_STATE, () => updateService.getState());
+  ipcMain.handle(UPDATE_IPC.CHECK, () => updateService.check({ manual: true }));
+  ipcMain.handle(UPDATE_IPC.DOWNLOAD, () => updateService.download());
+  ipcMain.handle(UPDATE_IPC.INSTALL, () => updateService.install());
+  ipcMain.handle(UPDATE_IPC.SET_AUTO_CHECK, (_e, enabled) => {
+    if (typeof enabled !== 'boolean') throw new TypeError('enabled must be a boolean');
+    return updateService.setAutoCheck(enabled);
+  });
+  ipcMain.handle(UPDATE_IPC.OPEN_RELEASE_PAGE, async () => {
+    const updateState = updateService.getState();
+    const url = updateState.portable ? releasesPageUrl() : releaseTagUrl(updateState.availableVersion);
+    if (!url) throw new Error('No update release page is available');
+    await shell.openExternal(url);
+  });
 
   ipcMain.handle('folders:list', () => folders.list());
   ipcMain.handle('folders:choose', async () => {
     dialogOpen = true;
     try {
       const r = await dialog.showOpenDialog(panel, {
-        title: 'Choose folders to decorate',
-        buttonLabel: 'Decorate',
+        title: t('dialog.chooseFolders'),
+        buttonLabel: t('dialog.decorate'),
         defaultPath: app.getPath('desktop'),
         properties: ['openDirectory', 'multiSelections', 'createDirectory'],
       });
@@ -468,14 +553,34 @@ function devRemote() {
 // ------------------------------------------------------------------ boot
 app.whenReady().then(() => {
   const userData = app.getPath('userData');
+  const systemLocale = typeof app.getSystemLocale === 'function' ? app.getSystemLocale() : app.getLocale();
+  // snowfall: resolve the first locale before any tray, dialog or window text exists.
+  localeManager = new LocaleManager({ userDataDir: userData, systemLocale });
   settings = new Store(path.join(userData, 'settings.json'), DEFAULTS);
+  // snowfall: make the default launch-at-login state take effect on first run.
+  applyLaunchAtLogin(app, settings.get('launchAtLogin'));
   state = new Store(path.join(userData, 'state.json'), { snoozedUntil: 0, nextPlowAt: 0, firstRun: true, folders: {} });
   folders = new FolderCustomizer(userData, state);
+
+  const portable = isPortableEnvironment(process.env);
+  const updatePreferences = new UpdatePreferences({ userDataDir: userData });
+  const updateSupported = process.platform === 'win32' && app.isPackaged && !portable && !!updateUpdater;
+  if (updateLoadError) console.warn('[snowfall-update] electron-updater failed to load', updateLoadError);
+  updateService = new UpdateService({
+    updater: updateSupported ? updateUpdater : null,
+    platform: process.platform,
+    isPackaged: app.isPackaged,
+    portable,
+    currentVersion: app.getVersion(),
+    preferences: updatePreferences,
+    onStateChange: onUpdateState,
+  });
 
   registerIpc();
   syncOverlays();
   createTray();
   createPanel();
+  updateService.start();
 
   screen.on('display-added', syncOverlays);
   screen.on('display-removed', syncOverlays);
@@ -496,6 +601,7 @@ app.on('second-instance', showPanel);
 app.on('window-all-closed', (e) => { if (!quitting) e.preventDefault(); });
 app.on('before-quit', () => {
   quitting = true;
+  if (updateService) updateService.stop();
   if (settings) settings.flush();
   if (state) state.flush();
 });

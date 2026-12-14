@@ -79,8 +79,8 @@ Frostline 是一个免费、开源的桌面下雪应用，支持 Mac 和 Windows
 
 ## 隐私
 
-Frostline 读取打开的窗口的位置和大小（Mac 上用 CoreGraphics，Windows 上用 Win32 窗口列表和 DWM），这样雪才知道该落在哪里。
-它不读取窗口内容，不需要“屏幕录制”或“辅助功能”权限，也从不联网。
+Snowfall 读取打开窗口的位置和大小（Mac 上用 CoreGraphics，Windows 上用 Win32 窗口列表和 DWM），这样雪才知道该落在哪里。
+它不读取窗口内容，不需要“屏幕录制”或“辅助功能”权限，也不发送遥测数据。Windows 安装版会在启动后检查 GitHub Releases 是否有更新，最多每 24 小时一次；可在设置中关闭自动检查。只有在你确认后才会下载更新，并在再次确认后安装。便携版不会自动检查，只能手动打开发布页。Snowfall 的“关于”页是另一个明确的联网例外：打开该页时会从 GitHub/Gitee 加载微信公众号横幅，展开“支持作者”区域时会从同一公开图片仓库加载收款码图片。除此之外，Snowfall 没有其他联网功能。
 
 ## 更多免费应用
 
@@ -97,7 +97,7 @@ Frostline 读取打开的窗口的位置和大小（Mac 上用 CoreGraphics，Wi
 
 ## 自己构建
 
-需要 Node.js 20 或更高版本。
+需要 Node.js 22.12 或更高版本。
 
 ```bash
 npm install
@@ -110,7 +110,7 @@ npm run dev        # 带开发日志；面板保持打开
 ```bash
 npm run prep:cross # 为各平台准备原生 FFI 二进制文件（只有交叉构建时需要）
 npm run dist:mac   # Apple 芯片和 Intel 的 .dmg
-npm run dist:win   # Windows 安装版 + 便携版 .exe（在 Mac 上也能构建）
+npm run dist:win   # Windows 安装版 + 便携版 .exe（需要 Windows 主机和本地 Electron 分发）
 ```
 
 | 部分 | 位置 |

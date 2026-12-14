@@ -1,0 +1,4 @@
+# Shell hooks and executable Node entry points must keep LF on every platform.
+.githooks/** text eol=lf
+scripts/snowfall/** text eol=lf
+.github/workflows/** text eol=lf

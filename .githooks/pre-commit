@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+node scripts/snowfall/check-public-boundary.js --staged
+node scripts/snowfall/check-i18n.js
+node scripts/snowfall/check-upstream-boundary.js

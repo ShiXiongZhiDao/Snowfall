@@ -1,7 +1,10 @@
 'use strict';
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { createTranslatorForLocale } = require('../snowfall/i18n');
+const { UPDATE_EVENTS, UPDATE_IPC } = require('../snowfall/update/constants');
 
 const CHANNELS = new Set(['panel:state', 'panel:shown']);
+let i18n = createTranslatorForLocale('en-US');
 
 contextBridge.exposeInMainWorld('frost', {
   platform: process.platform,
@@ -11,6 +14,13 @@ contextBridge.exposeInMainWorld('frost', {
   action: (name, arg) => ipcRenderer.send('panel:action', name, arg),
   hide: () => ipcRenderer.send('panel:hide'),
   quit: () => ipcRenderer.send('panel:quit'),
+  // snowfall: expose the shared translator; main remains the owner of the active locale.
+  i18n: {
+    locale: () => i18n.locale,
+    t: (key, params) => i18n.t(key, params),
+    setLocale: (locale) => { i18n = createTranslatorForLocale(locale); },
+    setLanguage: (preference) => ipcRenderer.invoke('snowfall:set-language', preference),
+  },
   on: (channel, cb) => { if (CHANNELS.has(channel)) ipcRenderer.on(channel, (_e, d) => cb(d)); },
   folders: {
     list: () => ipcRenderer.invoke('folders:list'),
@@ -19,5 +29,18 @@ contextBridge.exposeInMainWorld('frost', {
     restore: (p) => ipcRenderer.invoke('folders:restore', p),
     restoreAll: () => ipcRenderer.invoke('folders:restoreAll'),
     pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return null; } },
+  },
+  about: {
+    openLink: (id) => ipcRenderer.invoke('snowfall:open-about-link', id),
+  },
+  update: {
+    getState: () => ipcRenderer.invoke(UPDATE_IPC.GET_STATE),
+    check: () => ipcRenderer.invoke(UPDATE_IPC.CHECK),
+    download: () => ipcRenderer.invoke(UPDATE_IPC.DOWNLOAD),
+    install: () => ipcRenderer.invoke(UPDATE_IPC.INSTALL),
+    setAutoCheck: (enabled) => ipcRenderer.invoke(UPDATE_IPC.SET_AUTO_CHECK, enabled),
+    openReleasePage: () => ipcRenderer.invoke(UPDATE_IPC.OPEN_RELEASE_PAGE),
+    onState: (cb) => { ipcRenderer.on(UPDATE_EVENTS.STATE, (_e, state) => cb(state)); },
+    onOpenSettings: (cb) => { ipcRenderer.on(UPDATE_EVENTS.OPEN_SETTINGS, () => cb()); },
   },
 });

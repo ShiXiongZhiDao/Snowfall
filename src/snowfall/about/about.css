@@ -1,0 +1,112 @@
+/* snowfall: styles for the Snowfall-owned About tab and its QR disclosure. */
+
+.view[data-view="about"] > .card:first-child { margin-top: 0; }
+
+.about-origin {
+  margin: 16px 2px 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.about-title {
+  margin: 0 0 9px;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 650;
+}
+
+.about-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.about-link {
+  flex: 1 1 0;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s var(--ease), transform 0.4s var(--spring);
+}
+.about-link:hover { background: rgba(255, 255, 255, 0.12); }
+.about-link:active { transform: scale(0.96); }
+
+.about-qr-wide {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.about-qr-fallback {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.about-qr-wide[hidden],
+.about-qr[hidden],
+.about-qr-fallback[hidden] { display: none !important; }
+
+.about-support { padding: 0; }
+
+.about-support > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.about-support > summary::-webkit-details-marker { display: none; }
+.about-support > summary::after {
+  content: '▸';
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform 0.2s var(--ease);
+}
+.about-support[open] > summary::after { transform: rotate(90deg); }
+
+.about-support-title { font-size: 14px; font-weight: 650; }
+.about-support-hint {
+  margin-left: auto;
+  color: var(--ice);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+.about-support-desc {
+  margin: 0 14px 10px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.about-qr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 14px 14px;
+}
+.about-qr-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.about-qr {
+  display: block;
+  width: 100%;
+  max-width: 146px;
+  height: auto;
+  border-radius: 10px;
+  background: #fff;
+}
+.about-qr-label { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.about-qr-item .about-qr-fallback { margin-top: 2px; text-align: center; }

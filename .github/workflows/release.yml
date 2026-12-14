@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the tagged commit with full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Validate stable tag against main
+        shell: bash
+        run: |
+          git fetch origin main
+          node scripts/snowfall/check-release-tag.js "$GITHUB_REF_NAME"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Public checks
+        run: npm run check:snowfall
+
+      - name: Public history boundary
+        run: npm run check:boundary:history
+
+      - name: Automated tests
+        run: npm test
+
+      - name: Build and upload a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ELECTRON_BUILDER_UPDATE_SIGN_KEY: ${{ secrets.ELECTRON_BUILDER_UPDATE_SIGN_KEY }}
+        run: npm run release:win
+
+      - name: Verify built release artifacts
+        run: npx electron-builder verify dist
+
+      - name: Publish the verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "${{ github.ref_name }}" --repo "${{ github.repository }}" --draft=false --latest
