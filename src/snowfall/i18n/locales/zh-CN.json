@@ -198,5 +198,37 @@
     "snoozeTomorrow": "晚安，明天见 🌙",
     "wake": "早上好！❄️",
     "languageSaveFailed": "语言设置保存失败"
+  },
+  "update": {
+    "title": "软件更新",
+    "current": "当前版本：{version}",
+    "autoCheck": "自动检查更新",
+    "autoCheckHint": "最多每 24 小时检查一次",
+    "check": "检查更新",
+    "download": "下载更新",
+    "install": "重启并安装",
+    "releaseNotes": "查看发布说明",
+    "openReleases": "打开发布页",
+    "portable": "便携版不会自动更新。请前往 GitHub 下载最新版本。",
+    "status": {
+      "idle": "尚未检查更新。",
+      "checking": "正在检查更新……",
+      "upToDate": "已是最新版本。",
+      "available": "发现新版本 {version}。",
+      "downloading": "正在下载更新…… {percent}%",
+      "downloaded": "新版本 {version} 已准备好安装。",
+      "installing": "正在安装更新并重启……"
+    },
+    "errors": {
+      "check": "检查更新失败，请重试。",
+      "download": "下载更新失败，请重试。",
+      "install": "安装更新失败，请重试。",
+      "verify": "更新校验失败，请稍后重试。",
+      "preferences": "无法保存更新设置。"
+    },
+    "tray": {
+      "available": "发现新版本 v{version}",
+      "ready": "新版本 v{version} 已就绪"
+    }
   }
 }

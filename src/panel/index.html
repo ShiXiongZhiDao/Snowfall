@@ -6,6 +6,7 @@
 <title>Snowfall</title>
 <link rel="stylesheet" href="./panel.css">
 <link rel="stylesheet" href="../snowfall/about/about.css">
+<link rel="stylesheet" href="../snowfall/update/update.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -141,6 +142,24 @@
       <div class="card toggles">
         <label class="toggle"><span><b data-i18n="settings.launchAtLogin">Launch at login</b><small data-i18n="settings.launchAtLoginHint">Let it snow every day</small></span><input type="checkbox" data-set="launchAtLogin"><i></i></label>
       </div>
+      <div class="card update-card" data-update-card hidden>
+        <h2 class="update-title" data-i18n="update.title">Software Update</h2>
+        <p class="update-current" id="update-current" data-i18n-dynamic></p>
+        <label class="toggle update-auto" id="update-auto-row" hidden>
+          <span><b data-i18n="update.autoCheck">Check for updates automatically</b><small data-i18n="update.autoCheckHint">At most once every 24 hours</small></span>
+          <input type="checkbox" id="update-auto-check"><i></i>
+        </label>
+        <p class="update-status" id="update-status" data-i18n-dynamic role="status" aria-live="polite"></p>
+        <p class="update-error" id="update-error" role="alert" hidden></p>
+        <progress class="update-progress" id="update-progress" max="100" value="0" hidden></progress>
+        <div class="update-actions">
+          <button type="button" class="update-button" id="update-check" data-i18n="update.check" hidden>Check for updates</button>
+          <button type="button" class="update-button" id="update-download" data-i18n="update.download" hidden>Download update</button>
+          <button type="button" class="update-button" id="update-install" data-i18n="update.install" hidden>Restart and install</button>
+          <button type="button" class="update-button" id="update-release-notes" data-i18n="update.releaseNotes" hidden>View release notes</button>
+          <button type="button" class="update-button" id="update-open-releases" data-i18n="update.openReleases" hidden>Open releases page</button>
+        </div>
+      </div>
     </section>
 
     <!-- ============================================================ ABOUT -->
@@ -189,5 +208,6 @@
 </div>
 <script type="module" src="./panel.js"></script>
 <script type="module" src="../snowfall/about/panel.js"></script>
+<script type="module" src="../snowfall/update/panel.js"></script>
 </body>
 </html>

@@ -90,11 +90,14 @@ and goes to sleep when there's nothing left to draw. *Settings → Quality* has 
 
 ## Privacy
 
-Frostline reads the position and size of open windows (CoreGraphics on the Mac, the Win32 window list and DWM
+Snowfall reads the position and size of open windows (CoreGraphics on the Mac, the Win32 window list and DWM
 on Windows) so the snow knows where to land. It doesn't read window contents, doesn't need Screen Recording or
-Accessibility permission and never goes online. Snowfall's About tab is an explicit exception: opening it loads
-the WeChat Official Account banner from GitHub/Gitee, and expanding the payment QR section loads the payment QR
-images from the same public repository. No other Snowfall feature uses the network.
+Accessibility permission and doesn't send telemetry. The Windows installed build checks GitHub Releases for
+updates on startup, at most once every 24 hours; automatic checks can be turned off in Settings. Updates are
+downloaded only after you confirm, and installed only after a separate confirmation. Portable builds don't check
+automatically and only open the releases page. Snowfall's About tab is an explicit network exception: opening it
+loads the WeChat Official Account banner from GitHub/Gitee, and expanding the payment QR section loads the payment
+QR images from the same public repository. No other Snowfall feature uses the network.
 
 ## More free apps
 
@@ -111,7 +114,7 @@ Made by the same person. All free and open source.
 
 ## Build it yourself
 
-Needs Node.js 20 or later.
+Needs Node.js 22.12 or later.
 
 ```bash
 npm install
@@ -124,7 +127,7 @@ Installers go to `dist/`:
 ```bash
 npm run prep:cross # native FFI binaries for every platform (only needed when cross-building)
 npm run dist:mac   # .dmg for Apple silicon and Intel
-npm run dist:win   # Windows installer + portable .exe (works from a Mac too)
+npm run dist:win   # Windows installer + portable .exe (Windows host with local Electron distribution)
 ```
 
 | Part | Where |

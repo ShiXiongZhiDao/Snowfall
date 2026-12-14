@@ -198,5 +198,37 @@
     "snoozeTomorrow": "Sleep tight – see you tomorrow 🌙",
     "wake": "Good morning! ❄️",
     "languageSaveFailed": "Could not save the language setting"
+  },
+  "update": {
+    "title": "Software Update",
+    "current": "Current version: {version}",
+    "autoCheck": "Check for updates automatically",
+    "autoCheckHint": "At most once every 24 hours",
+    "check": "Check for updates",
+    "download": "Download update",
+    "install": "Restart and install",
+    "releaseNotes": "View release notes",
+    "openReleases": "Open releases page",
+    "portable": "Portable builds don't update themselves. Download the latest version from GitHub.",
+    "status": {
+      "idle": "Not checked yet.",
+      "checking": "Checking for updates…",
+      "upToDate": "You're up to date.",
+      "available": "Version {version} is available.",
+      "downloading": "Downloading update… {percent}%",
+      "downloaded": "Version {version} is ready to install.",
+      "installing": "Installing update and restarting…"
+    },
+    "errors": {
+      "check": "Could not check for updates. Please try again.",
+      "download": "Could not download the update. Please try again.",
+      "install": "Could not install the update. Please try again.",
+      "verify": "The update could not be verified. Please try again later.",
+      "preferences": "Could not save the update setting."
+    },
+    "tray": {
+      "available": "Update available: v{version}",
+      "ready": "Update ready: v{version}"
+    }
   }
 }

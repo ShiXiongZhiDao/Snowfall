@@ -10,6 +10,13 @@ const { FolderCustomizer } = require('./folders');
 const { LocaleManager } = require('../snowfall/i18n');
 // snowfall: About-tab links are opened in the system browser from a fixed allowlist.
 const { getAboutLink } = require('../snowfall/about/links');
+// snowfall: native signed-update flow; electron-updater is configured before any check.
+const { UpdateService } = require('../snowfall/update/service');
+const { UpdatePreferences } = require('../snowfall/update/preferences');
+const { autoUpdater: updateUpdater, loadError: updateLoadError } = require('../snowfall/update/electron-updater-adapter');
+const { UPDATE_EVENTS, UPDATE_IPC, UPDATE_STATUS } = require('../snowfall/update/constants');
+const { releaseTagUrl, releasesPageUrl } = require('../snowfall/update/release-url');
+const { isPortableEnvironment } = require('../snowfall/update/platform');
 
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -24,12 +31,15 @@ if (!app.requestSingleInstanceLock()) {
 
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
-if (isWin) app.setAppUserModelId('app.frostline');
+if (isWin) app.setAppUserModelId('com.shixiongzhidao.snowfall');
 if (isMac && app.dock) app.dock.hide();
 
 let settings, state, folders, localeManager;
+let updateService = null;
+let updateTrayKey = '';
 let tray = null;
 let panel = null;
+let panelLoaded = false;
 let panelVisibleSince = 0;
 let dialogOpen = false;
 const overlays = new Map(); // displayId -> { win, display, stats }
@@ -257,6 +267,8 @@ function createPanel() {
   });
   panel.setAlwaysOnTop(true, 'pop-up-menu');
   if (isMac) panel.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+  panelLoaded = false;
+  panel.webContents.once('did-finish-load', () => { panelLoaded = true; });
   panel.loadFile(path.join(ROOT, 'panel', 'index.html'), { query: { platform: process.platform } });
   panel.on('blur', () => {
     if (dialogOpen || DEV) return;
@@ -298,6 +310,24 @@ function showPanel() {
   send(panel, 'panel:shown');
 }
 
+function openUpdateSettings() {
+  if (!panel) createPanel();
+  const open = () => {
+    showPanel();
+    send(panel, UPDATE_EVENTS.OPEN_SETTINGS);
+  };
+  if (!panelLoaded) panel.webContents.once('did-finish-load', open);
+  else open();
+}
+
+function onUpdateState(updateState) {
+  send(panel, UPDATE_EVENTS.STATE, updateState);
+  const key = `${updateState.status}|${updateState.availableVersion || ''}`;
+  if (key === updateTrayKey) return;
+  updateTrayKey = key;
+  updateTrayMenu();
+}
+
 function hidePanel() {
   if (panel && panel.isVisible()) panel.hide();
 }
@@ -321,9 +351,19 @@ function updateTrayMenu() {
   if (!tray) return;
   const snoozed = isSnoozed();
   tray.setToolTip(t('app.name'));
+  const updateState = updateService ? updateService.getState() : null;
+  const updateItem = updateState
+    && updateState.supported
+    && updateState.availableVersion
+    && [UPDATE_STATUS.AVAILABLE, UPDATE_STATUS.DOWNLOADED].includes(updateState.status)
+    ? (updateState.status === UPDATE_STATUS.AVAILABLE
+      ? { label: t('update.tray.available', { version: updateState.availableVersion }), click: openUpdateSettings }
+      : { label: t('update.tray.ready', { version: updateState.availableVersion }), click: openUpdateSettings })
+    : null;
   // snowfall: tray labels are localized; this menu is rebuilt after a language change.
   const menu = Menu.buildFromTemplate([
     { label: t('tray.open'), click: showPanel },
+    ...(updateItem ? [updateItem] : []),
     { type: 'separator' },
     { label: t('panel.weather.buryTitle'), click: () => action('bury') },
     { label: t('tray.plow'), click: () => action('plow') },
@@ -429,6 +469,21 @@ function registerIpc() {
     if (!url) throw new Error('Unknown about link');
     await shell.openExternal(url);
   });
+  // snowfall: native signed updates; renderer can only trigger fixed operations.
+  ipcMain.handle(UPDATE_IPC.GET_STATE, () => updateService.getState());
+  ipcMain.handle(UPDATE_IPC.CHECK, () => updateService.check({ manual: true }));
+  ipcMain.handle(UPDATE_IPC.DOWNLOAD, () => updateService.download());
+  ipcMain.handle(UPDATE_IPC.INSTALL, () => updateService.install());
+  ipcMain.handle(UPDATE_IPC.SET_AUTO_CHECK, (_e, enabled) => {
+    if (typeof enabled !== 'boolean') throw new TypeError('enabled must be a boolean');
+    return updateService.setAutoCheck(enabled);
+  });
+  ipcMain.handle(UPDATE_IPC.OPEN_RELEASE_PAGE, async () => {
+    const updateState = updateService.getState();
+    const url = updateState.portable ? releasesPageUrl() : releaseTagUrl(updateState.availableVersion);
+    if (!url) throw new Error('No update release page is available');
+    await shell.openExternal(url);
+  });
 
   ipcMain.handle('folders:list', () => folders.list());
   ipcMain.handle('folders:choose', async () => {
@@ -507,10 +562,25 @@ app.whenReady().then(() => {
   state = new Store(path.join(userData, 'state.json'), { snoozedUntil: 0, nextPlowAt: 0, firstRun: true, folders: {} });
   folders = new FolderCustomizer(userData, state);
 
+  const portable = isPortableEnvironment(process.env);
+  const updatePreferences = new UpdatePreferences({ userDataDir: userData });
+  const updateSupported = process.platform === 'win32' && app.isPackaged && !portable && !!updateUpdater;
+  if (updateLoadError) console.warn('[snowfall-update] electron-updater failed to load', updateLoadError);
+  updateService = new UpdateService({
+    updater: updateSupported ? updateUpdater : null,
+    platform: process.platform,
+    isPackaged: app.isPackaged,
+    portable,
+    currentVersion: app.getVersion(),
+    preferences: updatePreferences,
+    onStateChange: onUpdateState,
+  });
+
   registerIpc();
   syncOverlays();
   createTray();
   createPanel();
+  updateService.start();
 
   screen.on('display-added', syncOverlays);
   screen.on('display-removed', syncOverlays);
@@ -531,6 +601,7 @@ app.on('second-instance', showPanel);
 app.on('window-all-closed', (e) => { if (!quitting) e.preventDefault(); });
 app.on('before-quit', () => {
   quitting = true;
+  if (updateService) updateService.stop();
   if (settings) settings.flush();
   if (state) state.flush();
 });

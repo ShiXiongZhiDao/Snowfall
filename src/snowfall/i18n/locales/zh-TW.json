@@ -198,5 +198,37 @@
     "snoozeTomorrow": "晚安，明天見 🌙",
     "wake": "早安！❄️",
     "languageSaveFailed": "語言設定儲存失敗"
+  },
+  "update": {
+    "title": "軟體更新",
+    "current": "目前版本：{version}",
+    "autoCheck": "自動檢查更新",
+    "autoCheckHint": "最多每 24 小時檢查一次",
+    "check": "檢查更新",
+    "download": "下載更新",
+    "install": "重新啟動並安裝",
+    "releaseNotes": "查看發佈說明",
+    "openReleases": "開啟發佈頁",
+    "portable": "可攜版不會自動更新。請前往 GitHub 下載最新版本。",
+    "status": {
+      "idle": "尚未檢查更新。",
+      "checking": "正在檢查更新……",
+      "upToDate": "已是最新版本。",
+      "available": "發現新版本 {version}。",
+      "downloading": "正在下載更新…… {percent}%",
+      "downloaded": "新版本 {version} 已準備好安裝。",
+      "installing": "正在安裝更新並重新啟動……"
+    },
+    "errors": {
+      "check": "檢查更新失敗，請重試。",
+      "download": "下載更新失敗，請重試。",
+      "install": "安裝更新失敗，請重試。",
+      "verify": "更新驗證失敗，請稍後重試。",
+      "preferences": "無法儲存更新設定。"
+    },
+    "tray": {
+      "available": "發現新版本 v{version}",
+      "ready": "新版本 v{version} 已就緒"
+    }
   }
 }

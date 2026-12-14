@@ -1,0 +1,167 @@
+const api = window.frost;
+const update = api && api.update;
+
+if (update) {
+  const card = document.querySelector('[data-update-card]');
+  if (card) {
+    const t = (key, params) => api.i18n.t(key, params);
+    const settingsTab = document.querySelector('#tabs button[data-tab="settings"]');
+    const currentEl = document.querySelector('#update-current');
+    const autoRow = document.querySelector('#update-auto-row');
+    const autoCheck = document.querySelector('#update-auto-check');
+    const statusEl = document.querySelector('#update-status');
+    const errorEl = document.querySelector('#update-error');
+    const progressEl = document.querySelector('#update-progress');
+    const checkButton = document.querySelector('#update-check');
+    const downloadButton = document.querySelector('#update-download');
+    const installButton = document.querySelector('#update-install');
+    const releaseButton = document.querySelector('#update-release-notes');
+    const releasesButton = document.querySelector('#update-open-releases');
+
+    let state = null;
+    let localError = null;
+    let pendingOpenSettings = false;
+
+    function errorMessage(code) {
+      switch (code) {
+        case 'download': return t('update.errors.download');
+        case 'install': return t('update.errors.install');
+        case 'verify': return t('update.errors.verify');
+        case 'preferences': return t('update.errors.preferences');
+        case 'check':
+        default: return t('update.errors.check');
+      }
+    }
+
+    function statusMessage(current) {
+      switch (current.status) {
+        case 'idle': return t('update.status.idle');
+        case 'checking': return t('update.status.checking');
+        case 'up-to-date': return t('update.status.upToDate');
+        case 'available': return t('update.status.available', { version: current.availableVersion || '' });
+        case 'downloading': return t('update.status.downloading', {
+          percent: Math.round(Number(current.progress && current.progress.percent) || 0),
+        });
+        case 'downloaded': return t('update.status.downloaded', { version: current.availableVersion || '' });
+        case 'installing': return t('update.status.installing');
+        case 'portable': return t('update.portable');
+        default: return '';
+      }
+    }
+
+    function render() {
+      const supported = !!state && state.supported === true;
+      const portable = !!state && state.portable === true;
+      const visible = !!state && (supported || portable);
+      card.hidden = !visible;
+      if (settingsTab) {
+        settingsTab.classList.toggle(
+          'update-dot',
+          visible && (state.status === 'available' || state.status === 'downloaded'),
+        );
+      }
+      if (!visible) return;
+
+      currentEl.textContent = t('update.current', { version: state.currentVersion || '' });
+      autoRow.hidden = !supported;
+      autoCheck.checked = !!state.autoCheck;
+
+      const errorCode = localError || (state.status === 'error' ? (state.error || 'check') : null);
+      errorEl.hidden = !errorCode;
+      errorEl.textContent = errorCode ? errorMessage(errorCode) : '';
+      const message = !errorCode && state.status !== 'error' ? statusMessage(state) : '';
+      statusEl.hidden = !message;
+      statusEl.textContent = message;
+
+      const downloading = state.status === 'downloading';
+      const percent = Math.max(0, Math.min(100, Number(state.progress && state.progress.percent) || 0));
+      progressEl.hidden = !downloading;
+      progressEl.value = percent;
+
+      checkButton.hidden = !['idle', 'up-to-date', 'error'].includes(state.status);
+      downloadButton.hidden = state.status !== 'available';
+      installButton.hidden = state.status !== 'downloaded';
+      releaseButton.hidden = !['available', 'downloading', 'downloaded'].includes(state.status)
+        || !state.availableVersion;
+      releasesButton.hidden = state.status !== 'portable';
+
+      if (pendingOpenSettings) {
+        pendingOpenSettings = false;
+        scrollToCard();
+      }
+    }
+
+    function scrollToCard() {
+      const view = card.closest('.view');
+      if (!view) return;
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      requestAnimationFrame(() => view.scrollTo({ top: view.scrollHeight, behavior }));
+    }
+
+    function runOperation(start, fallbackError) {
+      localError = null;
+      Promise.resolve()
+        .then(start)
+        .then((next) => {
+          if (next) {
+            state = next;
+            render();
+          }
+        })
+        .catch(() => {
+          localError = fallbackError;
+          render();
+        });
+    }
+
+    checkButton.addEventListener('click', () => runOperation(() => update.check(), 'check'));
+    downloadButton.addEventListener('click', () => runOperation(() => update.download(), 'download'));
+    installButton.addEventListener('click', () => runOperation(() => update.install(), 'install'));
+    releaseButton.addEventListener('click', () => {
+      update.openReleasePage().catch(() => {});
+    });
+    releasesButton.addEventListener('click', () => {
+      update.openReleasePage().catch(() => {});
+    });
+    autoCheck.addEventListener('change', async () => {
+      localError = null;
+      try {
+        const next = await update.setAutoCheck(autoCheck.checked);
+        if (next) {
+          state = next;
+          render();
+        }
+      } catch {
+        localError = 'preferences';
+        render();
+      }
+    });
+
+    update.onState((next) => {
+      if (!next) return;
+      state = next;
+      localError = null;
+      render();
+    });
+    update.onOpenSettings(() => {
+      if (settingsTab) settingsTab.click();
+      pendingOpenSettings = true;
+      if (state && (state.supported || state.portable)) {
+        pendingOpenSettings = false;
+        scrollToCard();
+      }
+    });
+    // Re-render after the panel adopts its persisted language, or switches it later.
+    api.on('panel:state', render);
+    api.on('panel:shown', render);
+
+    update.getState()
+      .then((next) => {
+        state = next;
+        render();
+      })
+      .catch(() => {
+        card.hidden = true;
+      });
+  }
+}

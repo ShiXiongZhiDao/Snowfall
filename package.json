@@ -1,7 +1,7 @@
 {
-  "name": "frostline",
-  "productName": "Frostline",
-  "version": "0.1.1",
+  "name": "snowfall",
+  "productName": "Snowfall",
+  "version": "0.2.0",
   "description": "Snow piles up on your windows. A little red plow comes to clear it.",
   "main": "src/main/main.js",
   "author": {
@@ -10,13 +10,17 @@
   },
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
     "build": "electron-builder --dir --config.electronDist=node_modules/electron/dist",
     "assets": "electron scripts/gen-assets.js",
     "dist:mac": "electron-builder --mac --arm64 --x64",
-    "dist:win": "electron-builder --win",
+    "dist:win": "electron-builder --win --config.electronDist=node_modules/electron/dist",
+    "release:win": "electron-builder --win --config.electronDist=node_modules/electron/dist --publish always",
     "prep:cross": "npm install --no-save --force @koromix/koffi-win32-x64@3.4.0 @koromix/koffi-darwin-x64@3.4.0 @koromix/koffi-darwin-arm64@3.4.0",
     "capture": "electron scripts/capture.js capture",
     "check:boundary": "node scripts/snowfall/check-public-boundary.js",
@@ -28,48 +32,65 @@
     "guard:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
+    "electron-updater": "7.0.0-alpha.16",
     "koffi": "^3.4.0"
   },
   "devDependencies": {
     "electron": "^45.6.1",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "27.0.0-alpha.17"
   },
   "build": {
-    "appId": "com.yorben.Frostline",
-    "productName": "Frostline",
+    "appId": "com.shixiongzhidao.snowfall",
+    "productName": "Snowfall",
     "copyright": "© 2026 Yorben Vander Sleyen",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ShiXiongZhiDao",
+        "repo": "Snowfall",
+        "releaseType": "draft"
+      }
+    ],
     "directories": {
       "output": "dist",
       "buildResources": "build"
     },
-    "files": [
-      "src/**/*",
-      "assets/**/*",
-      "package.json"
-    ],
-    "asar": true,
-    "asarUnpack": [
-      "node_modules/koffi/**",
-      "node_modules/@koromix/**"
-    ],
+    "toolsets": {
+      "icons": "1.2.3",
+      "nsis": "2.0.4",
+      "sevenZip": "1.1.0"
+    },
+    "asar": {
+      "unpack": [
+        "node_modules/koffi/**",
+        "node_modules/@koromix/**"
+      ]
+    },
     "mac": {
       "icon": "build/icon.png",
       "category": "public.app-category.entertainment",
       "target": [
         "dmg"
       ],
-      "identity": "-",
       "extendInfo": {
         "LSUIElement": true,
         "NSHighResolutionCapable": true
       },
-      "files": [
-        "!node_modules/@koromix/koffi-win32-*/**"
-      ],
-      "minimumSystemVersion": "12.0"
+      "minimumSystemVersion": "12.0",
+      "sign": {
+        "identity": "-"
+      },
+      "fileOptions": {
+        "files": [
+          "src/**/*",
+          "assets/**/*",
+          "package.json",
+          "!node_modules/@koromix/koffi-win32-*/**"
+        ]
+      }
     },
     "dmg": {
-      "title": "Frostline",
+      "title": "Snowfall",
       "contents": [
         {
           "x": 150,
@@ -86,10 +107,12 @@
         "width": 540,
         "height": 380
       },
-      "artifactName": "Frostline-macOS-${arch}-v${version}.${ext}"
+      "artifactName": "Snowfall-macOS-${arch}-v${version}.${ext}"
     },
     "win": {
       "icon": "build/icon-win.png",
+      "sign": false,
+      "verifyUpdateCodeSignature": false,
       "target": [
         {
           "target": "nsis",
@@ -104,20 +127,25 @@
           ]
         }
       ],
-      "files": [
-        "!node_modules/@koromix/koffi-darwin-*/**"
-      ]
+      "fileOptions": {
+        "files": [
+          "src/**/*",
+          "assets/**/*",
+          "package.json",
+          "!node_modules/@koromix/koffi-darwin-*/**"
+        ]
+      }
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "runAfterFinish": true,
       "createDesktopShortcut": false,
-      "shortcutName": "Frostline",
-      "artifactName": "Frostline-Windows-x64-Setup-v${version}.${ext}"
+      "shortcutName": "Snowfall",
+      "artifactName": "Snowfall-Windows-x64-Setup-v${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Frostline-Windows-x64-Portable-v${version}.${ext}"
+      "artifactName": "Snowfall-Windows-x64-Portable-v${version}.${ext}"
     }
   },
   "homepage": "https://yorben.me/frostline/",

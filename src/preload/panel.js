@@ -1,6 +1,7 @@
 'use strict';
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const { createTranslatorForLocale } = require('../snowfall/i18n');
+const { UPDATE_EVENTS, UPDATE_IPC } = require('../snowfall/update/constants');
 
 const CHANNELS = new Set(['panel:state', 'panel:shown']);
 let i18n = createTranslatorForLocale('en-US');
@@ -31,5 +32,15 @@ contextBridge.exposeInMainWorld('frost', {
   },
   about: {
     openLink: (id) => ipcRenderer.invoke('snowfall:open-about-link', id),
+  },
+  update: {
+    getState: () => ipcRenderer.invoke(UPDATE_IPC.GET_STATE),
+    check: () => ipcRenderer.invoke(UPDATE_IPC.CHECK),
+    download: () => ipcRenderer.invoke(UPDATE_IPC.DOWNLOAD),
+    install: () => ipcRenderer.invoke(UPDATE_IPC.INSTALL),
+    setAutoCheck: (enabled) => ipcRenderer.invoke(UPDATE_IPC.SET_AUTO_CHECK, enabled),
+    openReleasePage: () => ipcRenderer.invoke(UPDATE_IPC.OPEN_RELEASE_PAGE),
+    onState: (cb) => { ipcRenderer.on(UPDATE_EVENTS.STATE, (_e, state) => cb(state)); },
+    onOpenSettings: (cb) => { ipcRenderer.on(UPDATE_EVENTS.OPEN_SETTINGS, () => cb()); },
   },
 });
