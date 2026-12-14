@@ -1,4 +1,24 @@
 {
+  "about": {
+    "origin": "Snowfall is based on Frostline and is maintained and extended by ShiXiongZhiDao.",
+    "qrDisclosure": "The WeChat Official Account and payment QR codes load from a public image repository and aren't bundled with the installer.",
+    "authorTitle": "About the Author",
+    "website": "Official Website",
+    "github": "GitHub",
+    "gitee": "Gitee",
+    "wechatTitle": "Follow WeChat Official Account",
+    "wechatQrAlt": "WeChat Official Account \"ShiXiongZhiDao\" QR code",
+    "wechatQrFail": "The image source is temporarily unreachable; search for \"ShiXiongZhiDao\" in WeChat instead.",
+    "supportTitle": "Support the Author",
+    "supportHint": "Alipay / WeChat Pay",
+    "supportDesc": "If you like it, buy the author a coffee — it doesn't affect any features.",
+    "alipay": "Alipay",
+    "alipayQrAlt": "Alipay payment QR code",
+    "alipayQrFail": "The Alipay payment QR code failed to load.",
+    "wechatPay": "WeChat Pay",
+    "wechatPayQrAlt": "WeChat Pay payment QR code",
+    "wechatPayQrFail": "The WeChat Pay QR code failed to load."
+  },
   "app": {
     "name": "Snowfall"
   },
@@ -29,7 +49,8 @@
     "tabs": {
       "weather": "Weather",
       "folders": "Folders",
-      "settings": "Settings"
+      "settings": "Settings",
+      "about": "About"
     },
     "weather": {
       "buryTitle": "Bury my desktop",

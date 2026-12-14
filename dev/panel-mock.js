@@ -102,6 +102,7 @@ window.frost = (() => {
       },
     },
     on: (c, cb) => { h[c] = cb; },
+    about: { openLink: (id) => { console.log('about link', id); return Promise.resolve(); } },
     folders: { list: async () => folders, choose: async () => [], apply: async () => [], restore: async (p) => ({ ok: true }), restoreAll: async () => [], pathForFile: () => null },
   };
 })();

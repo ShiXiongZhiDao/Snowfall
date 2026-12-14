@@ -24,10 +24,17 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 ## Localization
 
 - The only translation entry point is `src/snowfall/i18n`. UI code must not read locale JSON directly.
-- User-visible text goes through `t('semantic.key')` or `data-i18n` / `data-i18n-title` attributes. Do not use English source text as the key.
+- User-visible text goes through `t('semantic.key')` or `data-i18n` / `data-i18n-title` / `data-i18n-alt` attributes. Do not use English source text as the key.
 - Every key must exist in every supported locale (`zh-CN`, `zh-TW`, `en-US`) with the same interpolation placeholders. Keep plural markers (`_one`, `_other`) paired.
+- The only translated copy allowed to name Frostline is the dedicated `about.origin` upstream-attribution sentence. Every other user-facing value keeps Snowfall/雪落 as the display brand.
 - The default locale follows the system language; a manual choice takes priority and is stored separately from snow settings. Switching must not require a restart.
 - New UI text must be added to every supported locale and to the internal translation matrix before release.
+
+## About and support
+
+- About links use the fixed key allowlist in `src/snowfall/about/links.js`; the renderer never passes a URL to the main process.
+- About QR images load from the public BrandAssets repository and stay out of the public source tree and installer. Do not add local copies of those images.
+- The payment QR block stays collapsed by default; the WeChat Official Account banner is shown when the About tab is opened.
 
 ## Verification
 

@@ -1,6 +1,6 @@
 'use strict';
 const {
-  app, BrowserWindow, Tray, Menu, screen, ipcMain, powerMonitor, nativeImage, dialog,
+  app, BrowserWindow, Tray, Menu, screen, ipcMain, powerMonitor, nativeImage, dialog, shell,
 } = require('electron');
 const path = require('path');
 const { Store } = require('./store');
@@ -8,6 +8,8 @@ const DEFAULTS = require('../shared/defaults');
 const { FolderCustomizer } = require('./folders');
 // snowfall: all display-language plumbing lives under src/snowfall/i18n.
 const { LocaleManager } = require('../snowfall/i18n');
+// snowfall: About-tab links are opened in the system browser from a fixed allowlist.
+const { getAboutLink } = require('../snowfall/about/links');
 
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -424,6 +426,11 @@ function registerIpc() {
   ipcMain.on('panel:quit', () => { quitting = true; app.quit(); });
   // snowfall: the panel asks main to persist and apply a language preference.
   ipcMain.handle('snowfall:set-language', (_e, preference) => setLanguagePreference(preference));
+  ipcMain.handle('snowfall:open-about-link', async (_e, id) => {
+    const url = getAboutLink(id);
+    if (!url) throw new Error('Unknown about link');
+    await shell.openExternal(url);
+  });
 
   ipcMain.handle('folders:list', () => folders.list());
   ipcMain.handle('folders:choose', async () => {

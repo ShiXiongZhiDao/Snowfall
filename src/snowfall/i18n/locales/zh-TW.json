@@ -1,4 +1,24 @@
 {
+  "about": {
+    "origin": "雪落基於 Frostline，由「師兄知道」維護與擴充。",
+    "qrDisclosure": "微信公眾號與收款碼從公開圖片倉庫載入，不隨安裝程式分發。",
+    "authorTitle": "關於作者",
+    "website": "官網",
+    "github": "GitHub",
+    "gitee": "Gitee",
+    "wechatTitle": "關注公眾號",
+    "wechatQrAlt": "微信公眾號「師兄知道」二維碼",
+    "wechatQrFail": "圖片來源暫時連不上，可在微信裡直接搜尋「師兄知道」。",
+    "supportTitle": "支持作者",
+    "supportHint": "支付寶 / 微信讚賞",
+    "supportDesc": "喜歡的話可以請作者喝杯咖啡，不影響任何功能。",
+    "alipay": "支付寶",
+    "alipayQrAlt": "支付寶收款碼",
+    "alipayQrFail": "支付寶收款碼暫時載入不出來。",
+    "wechatPay": "微信讚賞",
+    "wechatPayQrAlt": "微信讚賞收款碼",
+    "wechatPayQrFail": "微信讚賞收款碼暫時載入不出來。"
+  },
   "app": {
     "name": "雪落"
   },
@@ -29,7 +49,8 @@
     "tabs": {
       "weather": "天氣",
       "folders": "資料夾",
-      "settings": "設定"
+      "settings": "設定",
+      "about": "關於"
     },
     "weather": {
       "buryTitle": "把桌面埋起來",

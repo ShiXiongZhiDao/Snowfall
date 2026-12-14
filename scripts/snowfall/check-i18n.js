@@ -12,6 +12,9 @@ const errors = [];
 const LOCALE_JSON_REF = new RegExp(
   "['\"`][^'\"`]*locales\\/(?:" + SUPPORTED_LOCALES.join('|') + ")\\.json['\"`]",
 );
+// About attribution is the only translated copy that may name Frostline; all
+// other UI text still uses Snowfall/雪落 as the display brand.
+const UPSTREAM_ATTRIBUTION_KEYS = new Set(['about.origin']);
 
 function rel(filePath) {
   return path.relative(ROOT, filePath).replace(/\\/g, '/');
@@ -143,7 +146,7 @@ function parseAttributes(raw) {
 }
 
 function checkHtml(filePath, html) {
-  for (const match of html.matchAll(/\bdata-i18n(?:-title|-placeholder|-aria-label)?\s*=\s*"([^"]+)"/g)) {
+  for (const match of html.matchAll(/\bdata-i18n(?:-title|-placeholder|-aria-label|-alt)?\s*=\s*"([^"]+)"/g)) {
     if (!hasExactKey(referenceMessages, match[1])) {
       addError(`${rel(filePath)}: unknown data-i18n key: ${match[1]}`);
     }
@@ -183,7 +186,8 @@ function checkHtml(filePath, html) {
     const attrs = parseAttributes(rawAttrs);
     if ((/(?:^|\s)title\s*=/.test(rawAttrs) && attrs['data-i18n-title'] === undefined)
       || (/(?:^|\s)placeholder\s*=/.test(rawAttrs) && attrs['data-i18n-placeholder'] === undefined)
-      || (/(?:^|\s)aria-label\s*=/.test(rawAttrs) && attrs['data-i18n-aria-label'] === undefined)) {
+      || (/(?:^|\s)aria-label\s*=/.test(rawAttrs) && attrs['data-i18n-aria-label'] === undefined)
+      || (/(?:^|\s)alt\s*=/.test(rawAttrs) && attrs['data-i18n-alt'] === undefined)) {
       addError(`${rel(filePath)}: visible HTML attribute is not internationalized on <${tag}>.`);
     }
     const selfClosing = /\/\s*$/.test(rawAttrs) || voidTags.has(tag);
@@ -208,7 +212,9 @@ for (const [locale, messages] of Object.entries(locales)) {
   }
   for (const [key, value] of messages) {
     if (!value.trim()) addError(`${locale}: empty translation value for ${key}`);
-    if (value.includes('Frostline')) addError(`${locale}: display brand must be Snowfall/雪落, not Frostline (${key})`);
+    if (value.includes('Frostline') && !UPSTREAM_ATTRIBUTION_KEYS.has(key)) {
+      addError(`${locale}: display brand must be Snowfall/雪落, not Frostline (${key}); only about.origin may name the upstream source`);
+    }
     const referenceValue = reference.get(key);
     if (referenceValue !== undefined) {
       const expected = placeholders(referenceValue).join(',');

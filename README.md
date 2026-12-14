@@ -92,7 +92,9 @@ and goes to sleep when there's nothing left to draw. *Settings → Quality* has 
 
 Frostline reads the position and size of open windows (CoreGraphics on the Mac, the Win32 window list and DWM
 on Windows) so the snow knows where to land. It doesn't read window contents, doesn't need Screen Recording or
-Accessibility permission and never goes online.
+Accessibility permission and never goes online. Snowfall's About tab is an explicit exception: opening it loads
+the WeChat Official Account banner from GitHub/Gitee, and expanding the payment QR section loads the payment QR
+images from the same public repository. No other Snowfall feature uses the network.
 
 ## More free apps
 

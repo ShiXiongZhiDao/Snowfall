@@ -29,4 +29,7 @@ contextBridge.exposeInMainWorld('frost', {
     restoreAll: () => ipcRenderer.invoke('folders:restoreAll'),
     pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return null; } },
   },
+  about: {
+    openLink: (id) => ipcRenderer.invoke('snowfall:open-about-link', id),
+  },
 });

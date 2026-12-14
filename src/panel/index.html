@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com https://gitee.com https://raw.giteeusercontent.com">
 <title>Snowfall</title>
 <link rel="stylesheet" href="./panel.css">
+<link rel="stylesheet" href="../snowfall/about/about.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -18,6 +19,7 @@
     <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></g></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.2h.01"/></g></symbol>
   </defs>
 </svg>
 
@@ -49,6 +51,7 @@
     <button data-tab="snow" class="on"><svg><use href="#i-cloud"/></svg><span data-i18n="panel.tabs.weather">Weather</span></button>
     <button data-tab="folders"><svg><use href="#i-folder"/></svg><span data-i18n="panel.tabs.folders">Folders</span></button>
     <button data-tab="settings"><svg><use href="#i-gear"/></svg><span data-i18n="panel.tabs.settings">Settings</span></button>
+    <button data-tab="about"><svg><use href="#i-info"/></svg><span data-i18n="panel.tabs.about">About</span></button>
     <i class="ink" id="ink"></i>
   </nav>
 
@@ -139,6 +142,46 @@
         <label class="toggle"><span><b data-i18n="settings.launchAtLogin">Launch at login</b><small data-i18n="settings.launchAtLoginHint">Let it snow every day</small></span><input type="checkbox" data-set="launchAtLogin"><i></i></label>
       </div>
     </section>
+
+    <!-- ============================================================ ABOUT -->
+    <section class="view" data-view="about">
+      <div class="intro">
+        <b data-i18n="about.origin">Snowfall is based on Frostline and is maintained and extended by ShiXiongZhiDao.</b>
+        <span data-i18n="about.qrDisclosure">The WeChat Official Account and payment QR codes load from a public image repository and aren't bundled with the installer.</span>
+      </div>
+      <div class="card">
+        <h2 class="about-title" data-i18n="about.authorTitle">About the Author</h2>
+        <div class="about-links">
+          <button type="button" class="about-link" data-about-link="website" data-i18n="about.website">Official Website</button>
+          <button type="button" class="about-link" data-about-link="github" data-i18n="about.github">GitHub</button>
+          <button type="button" class="about-link" data-about-link="gitee" data-i18n="about.gitee">Gitee</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="about-title" data-i18n="about.wechatTitle">Follow WeChat Official Account</h2>
+        <img class="about-qr-wide" data-qr-key="wechat" data-i18n-alt="about.wechatQrAlt" alt="WeChat Official Account QR code" referrerpolicy="no-referrer" hidden>
+        <p class="about-qr-fallback" data-qr-fallback="wechat" data-i18n="about.wechatQrFail" hidden>The image source is temporarily unreachable; search for "ShiXiongZhiDao" in WeChat instead.</p>
+      </div>
+      <details class="card about-support" id="about-support">
+        <summary>
+          <span class="about-support-title" data-i18n="about.supportTitle">Support the Author</span>
+          <em class="about-support-hint" data-i18n="about.supportHint">Alipay / WeChat Pay</em>
+        </summary>
+        <p class="about-support-desc" data-i18n="about.supportDesc">If you like it, buy the author a coffee — it doesn't affect any features.</p>
+        <div class="about-qr-grid">
+          <div class="about-qr-item">
+            <img class="about-qr" data-qr-key="alipay" data-i18n-alt="about.alipayQrAlt" alt="Alipay payment QR code" referrerpolicy="no-referrer" hidden>
+            <span class="about-qr-label" data-i18n="about.alipay">Alipay</span>
+            <p class="about-qr-fallback" data-qr-fallback="alipay" data-i18n="about.alipayQrFail" hidden>The Alipay payment QR code failed to load.</p>
+          </div>
+          <div class="about-qr-item">
+            <img class="about-qr" data-qr-key="wechatPay" data-i18n-alt="about.wechatPayQrAlt" alt="WeChat Pay payment QR code" referrerpolicy="no-referrer" hidden>
+            <span class="about-qr-label" data-i18n="about.wechatPay">WeChat Pay</span>
+            <p class="about-qr-fallback" data-qr-fallback="wechatPay" data-i18n="about.wechatPayQrFail" hidden>The WeChat Pay QR code failed to load.</p>
+          </div>
+        </div>
+      </details>
+    </section>
   </main>
 
   <footer class="foot">
@@ -148,5 +191,6 @@
   <div class="toast" id="toast"></div>
 </div>
 <script type="module" src="./panel.js"></script>
+<script type="module" src="../snowfall/about/panel.js"></script>
 </body>
 </html>
