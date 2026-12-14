@@ -25,9 +25,9 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 
 - The only translation entry point is `src/snowfall/i18n`. UI code must not read locale JSON directly.
 - User-visible text goes through `t('semantic.key')` or `data-i18n` / `data-i18n-title` attributes. Do not use English source text as the key.
-- Every key must exist in both `zh-CN` and `en-US` with the same interpolation placeholders. Keep plural markers (`_one`, `_other`) paired.
+- Every key must exist in every supported locale (`zh-CN`, `zh-TW`, `en-US`) with the same interpolation placeholders. Keep plural markers (`_one`, `_other`) paired.
 - The default locale follows the system language; a manual choice takes priority and is stored separately from snow settings. Switching must not require a restart.
-- New UI text must be added to both locales and to the internal translation matrix before release.
+- New UI text must be added to every supported locale and to the internal translation matrix before release.
 
 ## Verification
 

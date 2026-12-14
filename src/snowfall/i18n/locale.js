@@ -2,18 +2,25 @@
 
 const { DEFAULT_LOCALE, LANGUAGE_PREFERENCES, SUPPORTED_LOCALES } = require('./constants');
 
+const TRADITIONAL_CHINESE_REGIONS = new Set(['tw', 'hk', 'mo']);
+
 function isLanguagePreference(value) {
   return typeof value === 'string' && LANGUAGE_PREFERENCES.includes(value);
 }
 
-// Frostline only ships zh-CN and en-US. Any Chinese system locale maps to
-// Simplified Chinese; every other system locale falls back to English.
+// Frostline ships Simplified Chinese, Traditional Chinese and English. Map
+// Chinese system language tags by script first, then by region: zh-Hant and
+// zh-TW/zh-HK/zh-MO use zh-TW; zh-Hans and other Chinese tags use zh-CN.
+// Every non-Chinese system locale falls back to English.
 function normalizeLocale(value) {
   const raw = String(value || '').trim().replace(/_/g, '-').toLowerCase();
   if (!raw) return DEFAULT_LOCALE;
-  const language = raw.split('-')[0];
-  if (language === 'zh') return 'zh-CN';
-  return 'en-US';
+  const parts = raw.split('-');
+  if (parts[0] !== 'zh') return DEFAULT_LOCALE;
+  if (parts.includes('hant') || parts.includes('cht')) return 'zh-TW';
+  if (parts.includes('hans') || parts.includes('chs')) return 'zh-CN';
+  if (parts.some((part) => TRADITIONAL_CHINESE_REGIONS.has(part))) return 'zh-TW';
+  return 'zh-CN';
 }
 
 function resolveLocale(preference, systemLocale) {

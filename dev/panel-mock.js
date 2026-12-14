@@ -4,7 +4,7 @@ window.frost = (() => {
   const folders = [{ path: '/Users/you/Pictures/Photos 2026', name: 'Photos 2026', styleId: 'snowcap', appliedAt: 3, exists: true }, { path: '/Users/you/Documents/Gifts', name: 'Gifts', styleId: 'gift', appliedAt: 2, exists: true }, { path: '/Users/you/Desktop/Cabin trip', name: 'Cabin trip', styleId: 'cabin', appliedAt: 1, exists: true }];
   const params = new URLSearchParams(location.search);
   const platform = params.get('platform') || 'darwin';
-  const preferences = ['system', 'zh-CN', 'en-US'];
+  const preferences = ['system', 'zh-CN', 'zh-TW', 'en-US'];
   const h = {};
   const resources = {};
   let preference = preferences.includes(params.get('lang')) ? params.get('lang') : 'system';
@@ -14,8 +14,14 @@ window.frost = (() => {
   // snowfall: browser-only preview bridge. Production uses the Electron preload,
   // which delegates to the same shared i18n modules as the main process.
   function normalizeLocale(value) {
-    const language = String(value || '').replace(/_/g, '-').toLowerCase().split('-')[0];
-    return language === 'zh' ? 'zh-CN' : 'en-US';
+    const raw = String(value || '').trim().replace(/_/g, '-').toLowerCase();
+    if (!raw) return 'en-US';
+    const parts = raw.split('-');
+    if (parts[0] !== 'zh') return 'en-US';
+    if (parts.includes('hant') || parts.includes('cht')) return 'zh-TW';
+    if (parts.includes('hans') || parts.includes('chs')) return 'zh-CN';
+    if (parts.includes('tw') || parts.includes('hk') || parts.includes('mo')) return 'zh-TW';
+    return 'zh-CN';
   }
   function resolveLocale() {
     return preferences.includes(preference) && preference !== 'system'
@@ -55,9 +61,11 @@ window.frost = (() => {
   const ready = Promise.all([
     fetch('/src/snowfall/i18n/locales/en-US.json').then((response) => response.json()),
     fetch('/src/snowfall/i18n/locales/zh-CN.json').then((response) => response.json()),
-  ]).then(([en, zh]) => {
+    fetch('/src/snowfall/i18n/locales/zh-TW.json').then((response) => response.json()),
+  ]).then(([en, zhCn, zhTw]) => {
     resources['en-US'] = en;
-    resources['zh-CN'] = zh;
+    resources['zh-CN'] = zhCn;
+    resources['zh-TW'] = zhTw;
     locale = resolveLocale();
     pluralRules = new Intl.PluralRules(locale);
   });

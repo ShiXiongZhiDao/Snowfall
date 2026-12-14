@@ -122,8 +122,9 @@
     "quality": "Quality",
     "language": "Language",
     "languageHint": "Applies immediately",
-    "languageSystem": "Follow system",
+    "languageSystem": "System",
     "languageZh": "简体中文",
+    "languageZhTw": "繁體中文",
     "languageEn": "English",
     "launchAtLogin": "Launch at login",
     "launchAtLoginHint": "Let it snow every day"

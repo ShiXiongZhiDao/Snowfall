@@ -9,6 +9,9 @@ const { DEFAULT_LOCALE, SUPPORTED_LOCALES } = require('../../src/snowfall/i18n/c
 const ROOT = path.resolve(__dirname, '..', '..');
 const LOCALES_DIR = path.join(ROOT, 'src', 'snowfall', 'i18n', 'locales');
 const errors = [];
+const LOCALE_JSON_REF = new RegExp(
+  "['\"`][^'\"`]*locales\\/(?:" + SUPPORTED_LOCALES.join('|') + ")\\.json['\"`]",
+);
 
 function rel(filePath) {
   return path.relative(ROOT, filePath).replace(/\\/g, '/');
@@ -255,7 +258,7 @@ for (const filePath of jsFiles) {
     if (!hasUsableKey(reference, match[2])) addError(`${rel(filePath)}: unknown translation key in t(): ${match[2]}`);
   }
   if (!rel(filePath).startsWith('src/snowfall/i18n/')) {
-    if (/['"`][^'"`]*locales\/(?:zh-CN|en-US)\.json['"`]/.test(text)) {
+    if (LOCALE_JSON_REF.test(text)) {
       addError(`${rel(filePath)}: business code reads locale JSON directly; use the shared i18n interface.`);
     }
   }

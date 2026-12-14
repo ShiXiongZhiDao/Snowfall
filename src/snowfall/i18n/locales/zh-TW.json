@@ -1,0 +1,187 @@
+{
+  "app": {
+    "name": "雪落"
+  },
+  "units": {
+    "centimeters": "公分"
+  },
+  "duration": {
+    "minutes_one": "{count} 分鐘",
+    "minutes_other": "{count} 分鐘",
+    "hours_one": "1 小時",
+    "hours_other": "{count} 小時",
+    "hoursMinutes": "{hours} 小時 {minutes} 分鐘"
+  },
+  "panel": {
+    "toggleTitle": "開關降雪",
+    "status": {
+      "ready": "正在準備雪花…",
+      "off": "降雪已關閉",
+      "snoozing": "已暫停降雪——視窗清靜中",
+      "depth": "{mood} · 桌面積雪 {depth} {unit}",
+      "plowing": "正在鏟雪！"
+    },
+    "chips": {
+      "depth": "最深積雪",
+      "flakes": "空中雪花",
+      "nextPlow": "下次鏟雪"
+    },
+    "tabs": {
+      "weather": "天氣",
+      "folders": "資料夾",
+      "settings": "設定"
+    },
+    "weather": {
+      "buryTitle": "把桌面埋起來",
+      "burySubtitle": "20 秒暴風雪，後果自負。",
+      "plowTitle": "派出鏟雪車",
+      "plowSubtitle": "清掃每一個窗台",
+      "clearTitle": "清除積雪",
+      "clearSubtitle": "讓雪花全部融化",
+      "snoozeTitle": "暫停降雪",
+      "snoozeSubtitle": "休息一下",
+      "snoozingSubtitle": "暫停中…",
+      "snoozeSheetTitle": "要暫停降雪多久？",
+      "snoozeUntil": "暫停至 {time}",
+      "snoozeUntilTomorrow": "暫停至明天 {time}",
+      "snoozeOption15": "15 分鐘",
+      "snoozeOption60": "1 小時",
+      "snoozeOptionTomorrow": "到明天早上",
+      "wake": "現在恢復"
+    },
+    "sliders": {
+      "snowfall": "降雪強度",
+      "accumulation": "積雪速度",
+      "wind": "風力",
+      "plowInterval": "鏟雪車多久來一次"
+    },
+    "countdown": {
+      "hours": "{hours} 小時 {minutes} 分"
+    },
+    "footer": {
+      "version": "{app} {version}",
+      "quit": "結束雪落"
+    }
+  },
+  "levels": {
+    "snowfall": {
+      "off": "無",
+      "flurries": "小雪",
+      "steady": "穩定",
+      "heavy": "大雪",
+      "whiteout": "暴風雪"
+    },
+    "accumulation": {
+      "slow": "緩慢",
+      "natural": "自然",
+      "fast": "快速",
+      "avalanche": "雪崩級"
+    },
+    "wind": {
+      "calm": "無風",
+      "breezy": "微風",
+      "gusty": "陣風",
+      "stormy": "狂風"
+    }
+  },
+  "mood": {
+    "blizzard": "暴風雪！",
+    "heavy": "大雪紛飛",
+    "soft": "小雪飄落",
+    "flurries": "幾點飛雪",
+    "quiet": "清冷安靜"
+  },
+  "quality": {
+    "high": "極致",
+    "balanced": "均衡",
+    "battery": "省電",
+    "hints": {
+      "high": "完整更新率",
+      "balanced": "60 幀",
+      "battery": "30 幀，雪量更輕"
+    }
+  },
+  "settings": {
+    "idleBoost": "離開時雪下得更大",
+    "idleBoostHint": "離開越久，積雪越深",
+    "idleOnly": "只在離開時下雪",
+    "idleOnlyHint": "工作時保持安靜",
+    "backgroundSnow": "視窗後面也下雪",
+    "backgroundSnowHint": "桌布前還有一層遠處的雪",
+    "frost": "角落結霜",
+    "frostHint": "離開時從螢幕角落悄悄蔓延",
+    "cursorInteraction": "滑鼠可以和雪互動",
+    "cursorInteractionHint": "捲起雪花，掃落窗台上的雪",
+    "shakeToShed": "晃動視窗抖落積雪",
+    "shakeToShedHint": "甩動視窗，看雪花飛散",
+    "awayAfter": "多久算「離開」",
+    "awayAfter1": "1 分鐘",
+    "awayAfter2": "2 分鐘",
+    "awayAfter5": "5 分鐘",
+    "awayAfter10": "10 分鐘",
+    "quality": "畫質",
+    "language": "語言",
+    "languageHint": "切換後立即生效",
+    "languageSystem": "跟隨系統",
+    "languageZh": "简体中文",
+    "languageZhTw": "繁體中文",
+    "languageEn": "English",
+    "launchAtLogin": "開機時啟動",
+    "launchAtLoginHint": "讓每一天都有雪"
+  },
+  "folders": {
+    "introTitle": "裝扮你的資料夾",
+    "introText": "挑一款樣式，再把資料夾拖到下面。點一下就能恢復原樣。",
+    "drop": "把資料夾拖到這裡",
+    "or": "或者",
+    "choose": "選擇資料夾…",
+    "decoratedHeader": "已裝飾",
+    "restoreAll": "全部恢復",
+    "restore": "恢復",
+    "empty": "還沒有裝飾過的資料夾。",
+    "missing": "找不到資料夾——恢復後可移除記錄",
+    "decorated_one": "已裝飾 {count} 個資料夾 🎄",
+    "decorated_other": "已裝飾 {count} 個資料夾 🎄",
+    "skipped": "跳過 {count} 個：{error}",
+    "allRestored": "已恢復所有資料夾",
+    "restoreFailed": "無法恢復：{error}",
+    "error": "出問題了：{error}",
+    "notDirectory": "不是資料夾"
+  },
+  "folderStyles": {
+    "snowcap": "雪帽",
+    "lights": "彩燈",
+    "gift": "禮物包裝",
+    "cabin": "小木屋",
+    "frost": "冰霜",
+    "evergreen": "常青樹",
+    "candy": "拐杖糖",
+    "gingerbread": "薑餅"
+  },
+  "tray": {
+    "open": "開啟雪落…",
+    "bury": "把桌面埋起來",
+    "plow": "立即派出鏟雪車",
+    "clear": "立即清除積雪",
+    "wake": "恢復降雪",
+    "snooze": "暫停降雪",
+    "snooze15": "15 分鐘",
+    "snooze60": "1 小時",
+    "snoozeTomorrow": "到明天早上",
+    "snowEnabled": "啟用降雪",
+    "quit": "結束雪落"
+  },
+  "dialog": {
+    "chooseFolders": "選擇要裝飾的資料夾",
+    "decorate": "裝飾"
+  },
+  "toast": {
+    "bury": "要來了…… ❄️",
+    "plow": "鏟雪車出發了 🚜",
+    "clear": "積雪正在融化 ✨",
+    "snooze": "已暫停 {duration} 🌙",
+    "snoozeTomorrow": "晚安，明天見 🌙",
+    "wake": "早安！❄️",
+    "languageSaveFailed": "語言設定儲存失敗"
+  }
+}

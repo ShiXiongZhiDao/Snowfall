@@ -12,8 +12,9 @@ test('duplicate keys are reported with their path', () => {
 test('valid translation files have no duplicate keys', () => {
   const fs = require('node:fs');
   const path = require('node:path');
+  const { SUPPORTED_LOCALES } = require('../../src/snowfall/i18n/constants');
   const root = path.resolve(__dirname, '..', '..');
-  for (const locale of ['zh-CN', 'en-US']) {
+  for (const locale of SUPPORTED_LOCALES) {
     const raw = fs.readFileSync(path.join(root, 'src', 'snowfall', 'i18n', 'locales', `${locale}.json`), 'utf8');
     assert.deepEqual(findDuplicateKeys(raw), [], locale);
   }

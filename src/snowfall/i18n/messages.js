@@ -5,6 +5,7 @@ const { normalizeLocale } = require('./locale');
 
 const RESOURCES = {
   'zh-CN': require('./locales/zh-CN.json'),
+  'zh-TW': require('./locales/zh-TW.json'),
   'en-US': require('./locales/en-US.json'),
 };
 

@@ -32,18 +32,29 @@ function placeholders(value) {
 
 test('system locale maps to the supported locales', () => {
   assert.equal(normalizeLocale('zh-CN'), 'zh-CN');
-  assert.equal(normalizeLocale('zh-TW'), 'zh-CN');
   assert.equal(normalizeLocale('zh_CN'), 'zh-CN');
+  assert.equal(normalizeLocale('zh-Hans'), 'zh-CN');
+  assert.equal(normalizeLocale('zh-Hans-SG'), 'zh-CN');
+  assert.equal(normalizeLocale('zh-SG'), 'zh-CN');
+  assert.equal(normalizeLocale('zh'), 'zh-CN');
+  assert.equal(normalizeLocale('zh-TW'), 'zh-TW');
+  assert.equal(normalizeLocale('zh-Hant'), 'zh-TW');
+  assert.equal(normalizeLocale('zh-Hant-HK'), 'zh-TW');
+  assert.equal(normalizeLocale('zh-HK'), 'zh-TW');
+  assert.equal(normalizeLocale('zh-MO'), 'zh-TW');
   assert.equal(normalizeLocale('en-GB'), 'en-US');
   assert.equal(normalizeLocale('fr-FR'), 'en-US');
   assert.equal(normalizeLocale(''), 'en-US');
   assert.equal(resolveLocale('en-US', 'zh-CN'), 'en-US');
   assert.equal(resolveLocale('zh-CN', 'en-US'), 'zh-CN');
+  assert.equal(resolveLocale('zh-TW', 'zh-CN'), 'zh-TW');
   assert.equal(resolveLocale('system', 'zh-CN'), 'zh-CN');
+  assert.equal(resolveLocale('system', 'zh-Hant'), 'zh-TW');
+  assert.equal(resolveLocale('system', 'zh-HK'), 'zh-TW');
   assert.equal(resolveLocale('system', 'ja-JP'), 'en-US');
 });
 
-test('both locale files carry the same keys and placeholders', () => {
+test('all locale files carry the same keys and placeholders', () => {
   const flattened = {};
   for (const locale of SUPPORTED_LOCALES) flattened[locale] = flattenMessages(loadMessages(locale));
   const reference = flattened['en-US'];
@@ -60,14 +71,19 @@ test('both locale files carry the same keys and placeholders', () => {
 test('translator interpolates, pluralizes and never returns undefined', () => {
   const en = createTranslatorForLocale('en-US');
   const zh = createTranslatorForLocale('zh-CN');
+  const zhTw = createTranslatorForLocale('zh-TW');
   assert.equal(en.t('duration.minutes', { count: 1 }), '1 minute');
   assert.equal(en.t('duration.minutes', { count: 15 }), '15 minutes');
   assert.equal(zh.t('duration.minutes', { count: 15 }), '15 分钟');
+  assert.equal(zhTw.t('duration.minutes', { count: 15 }), '15 分鐘');
   assert.equal(en.t('folders.decorated', { count: 1 }), 'Decorated 1 folder 🎄');
   assert.equal(en.t('folders.decorated', { count: 2 }), 'Decorated 2 folders 🎄');
   assert.equal(zh.t('folders.decorated', { count: 2 }), '已装饰 2 个文件夹 🎄');
+  assert.equal(zhTw.t('folders.decorated', { count: 2 }), '已裝飾 2 個資料夾 🎄');
   assert.equal(en.t('panel.status.depth', { mood: 'Blizzard!', depth: '3.4', unit: 'cm' }), 'Blizzard! · 3.4 cm on your desk');
   assert.equal(zh.t('panel.footer.version', { app: '雪落', version: '0.1.1' }), '雪落 0.1.1');
+  assert.equal(zhTw.t('panel.status.depth', { mood: '暴風雪！', depth: '3.4', unit: '公分' }), '暴風雪！ · 桌面積雪 3.4 公分');
+  assert.equal(zhTw.t('settings.languageZhTw'), '繁體中文');
   assert.equal(typeof en.t('this.key.does.not.exist'), 'string');
   assert.equal(en.t('this.key.does.not.exist'), 'this.key.does.not.exist');
   assert.equal(createTranslator({ locale: 'en-US', messages: { greeting: 'Hello {name}' } }).t('greeting', { name: 'Ada' }), 'Hello Ada');
@@ -120,11 +136,21 @@ test('LocaleManager persists a manual language separately from snow settings', (
 
     const reopened = new LocaleManager({ userDataDir: dir, systemLocale: 'zh-CN' });
     assert.deepEqual(reopened.state(), { preference: 'en-US', locale: 'en-US' });
-    reopened.setPreference('system');
-    assert.deepEqual(reopened.state(), { preference: 'system', locale: 'zh-CN' });
 
-    assert.throws(() => reopened.setPreference('fr-FR'), RangeError);
-    assert.deepEqual(reopened.state(), { preference: 'system', locale: 'zh-CN' });
+    reopened.setPreference('zh-TW');
+    assert.deepEqual(reopened.state(), { preference: 'zh-TW', locale: 'zh-TW' });
+    assert.deepEqual(
+      JSON.parse(fs.readFileSync(path.join(dir, 'snowfall-locale.json'), 'utf8')),
+      { languagePreference: 'zh-TW' },
+    );
+
+    const reopenedTw = new LocaleManager({ userDataDir: dir, systemLocale: 'zh-CN' });
+    assert.deepEqual(reopenedTw.state(), { preference: 'zh-TW', locale: 'zh-TW' });
+    reopenedTw.setPreference('system');
+    assert.deepEqual(reopenedTw.state(), { preference: 'system', locale: 'zh-CN' });
+
+    assert.throws(() => reopenedTw.setPreference('fr-FR'), RangeError);
+    assert.deepEqual(reopenedTw.state(), { preference: 'system', locale: 'zh-CN' });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
