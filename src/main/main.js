@@ -14,8 +14,9 @@ const { getAboutLink } = require('../snowfall/about/links');
 const { UpdateService } = require('../snowfall/update/service');
 const { UpdatePreferences } = require('../snowfall/update/preferences');
 const { autoUpdater: updateUpdater, loadError: updateLoadError } = require('../snowfall/update/electron-updater-adapter');
-const { UPDATE_EVENTS, UPDATE_IPC, UPDATE_STATUS } = require('../snowfall/update/constants');
+const { UPDATE_EVENTS, UPDATE_IPC } = require('../snowfall/update/constants');
 const { releaseTagUrl, releasesPageUrl } = require('../snowfall/update/release-url');
+const { trayStateKey, trayUpdateItem } = require('../snowfall/update/tray');
 const { isPortableEnvironment } = require('../snowfall/update/platform');
 
 const isMac = process.platform === 'darwin';
@@ -322,7 +323,7 @@ function openUpdateSettings() {
 
 function onUpdateState(updateState) {
   send(panel, UPDATE_EVENTS.STATE, updateState);
-  const key = `${updateState.status}|${updateState.availableVersion || ''}`;
+  const key = trayStateKey(updateState);
   if (key === updateTrayKey) return;
   updateTrayKey = key;
   updateTrayMenu();
@@ -351,15 +352,11 @@ function updateTrayMenu() {
   if (!tray) return;
   const snoozed = isSnoozed();
   tray.setToolTip(t('app.name'));
-  const updateState = updateService ? updateService.getState() : null;
-  const updateItem = updateState
-    && updateState.supported
-    && updateState.availableVersion
-    && [UPDATE_STATUS.AVAILABLE, UPDATE_STATUS.DOWNLOADED].includes(updateState.status)
-    ? (updateState.status === UPDATE_STATUS.AVAILABLE
-      ? { label: t('update.tray.available', { version: updateState.availableVersion }), click: openUpdateSettings }
-      : { label: t('update.tray.ready', { version: updateState.availableVersion }), click: openUpdateSettings })
-    : null;
+  const updateItem = trayUpdateItem(
+    updateService ? updateService.getState() : null,
+    t,
+    openUpdateSettings,
+  );
   // snowfall: tray labels are localized; this menu is rebuilt after a language change.
   const menu = Menu.buildFromTemplate([
     { label: t('tray.open'), click: showPanel },
@@ -474,10 +471,7 @@ function registerIpc() {
   ipcMain.handle(UPDATE_IPC.CHECK, () => updateService.check({ manual: true }));
   ipcMain.handle(UPDATE_IPC.DOWNLOAD, () => updateService.download());
   ipcMain.handle(UPDATE_IPC.INSTALL, () => updateService.install());
-  ipcMain.handle(UPDATE_IPC.SET_AUTO_CHECK, (_e, enabled) => {
-    if (typeof enabled !== 'boolean') throw new TypeError('enabled must be a boolean');
-    return updateService.setAutoCheck(enabled);
-  });
+  ipcMain.handle(UPDATE_IPC.SET_AUTO_CHECK, (_e, enabled) => updateService.setAutoCheck(enabled));
   ipcMain.handle(UPDATE_IPC.OPEN_RELEASE_PAGE, async () => {
     const updateState = updateService.getState();
     const url = updateState.portable ? releasesPageUrl() : releaseTagUrl(updateState.availableVersion);

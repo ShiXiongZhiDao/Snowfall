@@ -4,12 +4,12 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { isValidReleaseVersion } = require('../../src/snowfall/update/release-url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const STABLE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function expectedTag(version) {
-  return typeof version === 'string' && STABLE_VERSION.test(version) ? `v${version}` : null;
+  return isValidReleaseVersion(version) ? `v${version}` : null;
 }
 
 function validateReleaseTag(tag, version) {

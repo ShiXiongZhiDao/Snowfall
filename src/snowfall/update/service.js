@@ -9,10 +9,10 @@ const {
 const { isAutoCheckDue, nextAutoCheckDelay } = require('./auto-check');
 const { supportsInAppUpdate } = require('./platform');
 
-const STAGES = Object.freeze({
-  CHECK: UPDATE_ERRORS.CHECK,
-  DOWNLOAD: UPDATE_ERRORS.DOWNLOAD,
-  INSTALL: UPDATE_ERRORS.INSTALL,
+const OPERATIONS = Object.freeze({
+  CHECK: 'check',
+  DOWNLOAD: 'download',
+  INSTALL: 'install',
 });
 
 function normalizeProgress(info = {}) {
@@ -26,11 +26,11 @@ function normalizeProgress(info = {}) {
   };
 }
 
-function mapUpdateError(error, stage) {
+function mapUpdateError(error, operation) {
   const code = error && typeof error.code === 'string' ? error.code : '';
   if (code.includes('SIGNATURE') || code.includes('MANIFEST')) return UPDATE_ERRORS.VERIFY;
-  if (stage === STAGES.DOWNLOAD) return UPDATE_ERRORS.DOWNLOAD;
-  if (stage === STAGES.INSTALL) return UPDATE_ERRORS.INSTALL;
+  if (operation === OPERATIONS.DOWNLOAD) return UPDATE_ERRORS.DOWNLOAD;
+  if (operation === OPERATIONS.INSTALL) return UPDATE_ERRORS.INSTALL;
   return UPDATE_ERRORS.CHECK;
 }
 
@@ -115,7 +115,12 @@ class UpdateService {
     if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.AVAILABLE) {
       return this.getState();
     }
-    this._operation = { kind: STAGES.DOWNLOAD, manual: true, errorHandled: false };
+    this._operation = {
+      kind: OPERATIONS.DOWNLOAD,
+      manual: true,
+      previous: this.getState(),
+      errorHandled: false,
+    };
     this._setState({
       status: UPDATE_STATUS.DOWNLOADING,
       error: null,
@@ -139,7 +144,12 @@ class UpdateService {
     if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.DOWNLOADED) {
       return this.getState();
     }
-    this._operation = { kind: STAGES.INSTALL, manual: true, errorHandled: false };
+    this._operation = {
+      kind: OPERATIONS.INSTALL,
+      manual: true,
+      previous: this.getState(),
+      errorHandled: false,
+    };
     this._clearAutoTimer();
     this._setState({ status: UPDATE_STATUS.INSTALLING, error: null });
     try {
@@ -168,7 +178,7 @@ class UpdateService {
 
   async _runCheck(manual) {
     const previous = this.getState();
-    this._operation = { kind: STAGES.CHECK, manual, previous, errorHandled: false };
+    this._operation = { kind: OPERATIONS.CHECK, manual, previous, errorHandled: false };
     if (!manual) {
       try {
         this.preferences?.setLastAutoCheckAt(this.now());
@@ -215,13 +225,23 @@ class UpdateService {
     operation.errorHandled = true;
     const code = mapUpdateError(error, operation.kind);
     this._log('warn', `update ${operation.kind} failed`, error);
-    if (!operation.manual && operation.kind === STAGES.CHECK && operation.previous) {
+    if (!operation.manual && operation.kind === OPERATIONS.CHECK && operation.previous) {
       const previous = operation.previous;
       this._setState({
         status: previous.status,
         availableVersion: previous.availableVersion,
         progress: previous.progress,
         error: previous.error,
+      });
+      return;
+    }
+    if ((operation.kind === OPERATIONS.DOWNLOAD || operation.kind === OPERATIONS.INSTALL) && operation.previous) {
+      const previous = operation.previous;
+      this._setState({
+        status: previous.status,
+        availableVersion: previous.availableVersion,
+        progress: previous.progress,
+        error: code,
       });
       return;
     }
@@ -285,7 +305,7 @@ class UpdateService {
       },
       error: (error) => {
         this._handleError(error);
-        if (this._operation && this._operation.kind === STAGES.INSTALL) this._operation = null;
+        if (this._operation && this._operation.kind === OPERATIONS.INSTALL) this._operation = null;
       },
     };
     for (const [event, handler] of Object.entries(this._listeners)) this.updater.on(event, handler);
