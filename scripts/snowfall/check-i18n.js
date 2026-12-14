@@ -140,7 +140,7 @@ function parseAttributes(raw) {
 }
 
 function checkHtml(filePath, html) {
-  for (const match of html.matchAll(/\bdata-i18n(?:-title)?\s*=\s*"([^"]+)"/g)) {
+  for (const match of html.matchAll(/\bdata-i18n(?:-title|-placeholder|-aria-label)?\s*=\s*"([^"]+)"/g)) {
     if (!hasExactKey(referenceMessages, match[1])) {
       addError(`${rel(filePath)}: unknown data-i18n key: ${match[1]}`);
     }
