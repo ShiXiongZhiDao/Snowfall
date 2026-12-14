@@ -1,0 +1,186 @@
+{
+  "app": {
+    "name": "Snowfall"
+  },
+  "units": {
+    "centimeters": "cm"
+  },
+  "duration": {
+    "minutes_one": "{count} minute",
+    "minutes_other": "{count} minutes",
+    "hours_one": "1 hour",
+    "hours_other": "{count} hours",
+    "hoursMinutes": "{hours} h {minutes} min"
+  },
+  "panel": {
+    "toggleTitle": "Snow on / off",
+    "status": {
+      "ready": "Getting the snow ready…",
+      "off": "Snow is switched off",
+      "snoozing": "Snoozing – your windows are clear",
+      "depth": "{mood} · {depth} {unit} on your desk",
+      "plowing": "Plowing!"
+    },
+    "chips": {
+      "depth": "Deepest drift",
+      "flakes": "Flakes in the air",
+      "nextPlow": "Next plow"
+    },
+    "tabs": {
+      "weather": "Weather",
+      "folders": "Folders",
+      "settings": "Settings"
+    },
+    "weather": {
+      "buryTitle": "Bury my desktop",
+      "burySubtitle": "A 20-second blizzard. You've been warned.",
+      "plowTitle": "Send the plow",
+      "plowSubtitle": "Sweeps every ledge",
+      "clearTitle": "Clear snow",
+      "clearSubtitle": "Melt it all away",
+      "snoozeTitle": "Snooze",
+      "snoozeSubtitle": "Pause for a while",
+      "snoozingSubtitle": "Snoozing…",
+      "snoozeSheetTitle": "Snooze the snow for…",
+      "snoozeUntil": "Snoozing until {time}",
+      "snoozeUntilTomorrow": "Snoozing until {time} tomorrow",
+      "snoozeOption15": "15 min",
+      "snoozeOption60": "1 hour",
+      "snoozeOptionTomorrow": "Until tomorrow",
+      "wake": "Wake up now"
+    },
+    "sliders": {
+      "snowfall": "Snowfall",
+      "accumulation": "Pile-up speed",
+      "wind": "Wind",
+      "plowInterval": "The plow comes every"
+    },
+    "countdown": {
+      "hours": "{hours}h {minutes}m"
+    },
+    "footer": {
+      "version": "{app} {version}",
+      "quit": "Quit Snowfall"
+    }
+  },
+  "levels": {
+    "snowfall": {
+      "off": "Off",
+      "flurries": "Flurries",
+      "steady": "Steady",
+      "heavy": "Heavy",
+      "whiteout": "Whiteout"
+    },
+    "accumulation": {
+      "slow": "Slow",
+      "natural": "Natural",
+      "fast": "Fast",
+      "avalanche": "Avalanche"
+    },
+    "wind": {
+      "calm": "Calm",
+      "breezy": "Breezy",
+      "gusty": "Gusty",
+      "stormy": "Stormy"
+    }
+  },
+  "mood": {
+    "blizzard": "Blizzard!",
+    "heavy": "Heavy snowfall",
+    "soft": "Snowing softly",
+    "flurries": "A few flurries",
+    "quiet": "Quiet, crisp air"
+  },
+  "quality": {
+    "high": "Ultra",
+    "balanced": "Balanced",
+    "battery": "Battery",
+    "hints": {
+      "high": "Full refresh rate",
+      "balanced": "60 fps",
+      "battery": "30 fps, lighter snow"
+    }
+  },
+  "settings": {
+    "idleBoost": "Snow harder while I'm away",
+    "idleBoostHint": "The longer you're gone, the deeper it gets",
+    "idleOnly": "Only snow while I'm away",
+    "idleOnlyHint": "Stays calm while you work",
+    "backgroundSnow": "Snow behind windows",
+    "backgroundSnowHint": "A far layer falling on your wallpaper",
+    "frost": "Frost in the corners",
+    "frostHint": "Creeps in while you're away",
+    "cursorInteraction": "Cursor plays with snow",
+    "cursorInteractionHint": "Swirl flakes, swipe snow off ledges",
+    "shakeToShed": "Shake windows to drop snow",
+    "shakeToShedHint": "Fling a window and watch it fly",
+    "awayAfter": "\"Away\" after",
+    "awayAfter1": "1 min",
+    "awayAfter2": "2 min",
+    "awayAfter5": "5 min",
+    "awayAfter10": "10 min",
+    "quality": "Quality",
+    "language": "Language",
+    "languageHint": "Applies immediately",
+    "languageSystem": "Follow system",
+    "languageZh": "简体中文",
+    "languageEn": "English",
+    "launchAtLogin": "Launch at login",
+    "launchAtLoginHint": "Let it snow every day"
+  },
+  "folders": {
+    "introTitle": "Dress up your folders",
+    "introText": "Pick a look, then drop folders below. One click puts them back.",
+    "drop": "Drop folders here",
+    "or": "or",
+    "choose": "choose folders…",
+    "decoratedHeader": "Decorated",
+    "restoreAll": "Restore all",
+    "restore": "Restore",
+    "empty": "No decorated folders yet.",
+    "missing": "Folder not found – restore to forget it",
+    "decorated_one": "Decorated {count} folder 🎄",
+    "decorated_other": "Decorated {count} folders 🎄",
+    "skipped": "Skipped {count}: {error}",
+    "allRestored": "All folders restored",
+    "restoreFailed": "Could not restore: {error}",
+    "error": "Something went wrong: {error}",
+    "notDirectory": "Not a folder"
+  },
+  "folderStyles": {
+    "snowcap": "Snowcap",
+    "lights": "Fairy lights",
+    "gift": "Gift wrap",
+    "cabin": "Cabin",
+    "frost": "Frost",
+    "evergreen": "Evergreen",
+    "candy": "Candy cane",
+    "gingerbread": "Gingerbread"
+  },
+  "tray": {
+    "open": "Open Snowfall…",
+    "bury": "Bury my desktop",
+    "plow": "Trigger plow now",
+    "clear": "Clear snow now",
+    "wake": "Wake up (stop snoozing)",
+    "snooze": "Snooze",
+    "snooze15": "15 minutes",
+    "snooze60": "1 hour",
+    "snoozeTomorrow": "Until tomorrow",
+    "snowEnabled": "Snow enabled",
+    "quit": "Quit Snowfall"
+  },
+  "dialog": {
+    "chooseFolders": "Choose folders to decorate",
+    "decorate": "Decorate"
+  },
+  "toast": {
+    "bury": "Here it comes… ❄️",
+    "plow": "The plow is on its way 🚜",
+    "clear": "Melting it all away ✨",
+    "snooze": "Snoozing for {duration} 🌙",
+    "snoozeTomorrow": "Sleep tight – see you tomorrow 🌙",
+    "wake": "Good morning! ❄️",
+    "languageSaveFailed": "Could not save the language setting"
+  }
+}

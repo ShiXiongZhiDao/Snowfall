@@ -1,7 +1,9 @@
 'use strict';
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { createTranslatorForLocale } = require('../snowfall/i18n');
 
 const CHANNELS = new Set(['panel:state', 'panel:shown']);
+let i18n = createTranslatorForLocale('en-US');
 
 contextBridge.exposeInMainWorld('frost', {
   platform: process.platform,
@@ -11,6 +13,13 @@ contextBridge.exposeInMainWorld('frost', {
   action: (name, arg) => ipcRenderer.send('panel:action', name, arg),
   hide: () => ipcRenderer.send('panel:hide'),
   quit: () => ipcRenderer.send('panel:quit'),
+  // snowfall: expose the shared translator; main remains the owner of the active locale.
+  i18n: {
+    locale: () => i18n.locale,
+    t: (key, params) => i18n.t(key, params),
+    setLocale: (locale) => { i18n = createTranslatorForLocale(locale); },
+    setLanguage: (preference) => ipcRenderer.invoke('snowfall:set-language', preference),
+  },
   on: (channel, cb) => { if (CHANNELS.has(channel)) ipcRenderer.on(channel, (_e, d) => cb(d)); },
   folders: {
     list: () => ipcRenderer.invoke('folders:list'),

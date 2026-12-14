@@ -17,7 +17,14 @@
     "dist:mac": "electron-builder --mac --arm64 --x64",
     "dist:win": "electron-builder --win",
     "prep:cross": "npm install --no-save --force @koromix/koffi-win32-x64@3.4.0 @koromix/koffi-darwin-x64@3.4.0 @koromix/koffi-darwin-arm64@3.4.0",
-    "capture": "electron scripts/capture.js capture"
+    "capture": "electron scripts/capture.js capture",
+    "check:boundary": "node scripts/snowfall/check-public-boundary.js",
+    "check:boundary:history": "node scripts/snowfall/check-public-boundary.js --history",
+    "check:i18n": "node scripts/snowfall/check-i18n.js",
+    "check:upstream": "node scripts/snowfall/check-upstream-boundary.js",
+    "check:snowfall": "npm run check:boundary && npm run check:i18n && npm run check:upstream",
+    "test": "node --test",
+    "guard:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "koffi": "^3.4.0"

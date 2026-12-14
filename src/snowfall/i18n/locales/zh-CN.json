@@ -1,0 +1,186 @@
+{
+  "app": {
+    "name": "雪落"
+  },
+  "units": {
+    "centimeters": "厘米"
+  },
+  "duration": {
+    "minutes_one": "{count} 分钟",
+    "minutes_other": "{count} 分钟",
+    "hours_one": "1 小时",
+    "hours_other": "{count} 小时",
+    "hoursMinutes": "{hours} 小时 {minutes} 分钟"
+  },
+  "panel": {
+    "toggleTitle": "开关降雪",
+    "status": {
+      "ready": "正在准备雪花…",
+      "off": "降雪已关闭",
+      "snoozing": "已暂停降雪——窗口清净中",
+      "depth": "{mood} · 桌面积雪 {depth} {unit}",
+      "plowing": "正在扫雪！"
+    },
+    "chips": {
+      "depth": "最深积雪",
+      "flakes": "空中雪花",
+      "nextPlow": "下次扫雪"
+    },
+    "tabs": {
+      "weather": "天气",
+      "folders": "文件夹",
+      "settings": "设置"
+    },
+    "weather": {
+      "buryTitle": "把桌面埋起来",
+      "burySubtitle": "20 秒暴风雪，后果自负。",
+      "plowTitle": "派出扫雪车",
+      "plowSubtitle": "清扫每一个窗台",
+      "clearTitle": "清除积雪",
+      "clearSubtitle": "让雪花全部融化",
+      "snoozeTitle": "暂停降雪",
+      "snoozeSubtitle": "歇一会儿",
+      "snoozingSubtitle": "暂停中…",
+      "snoozeSheetTitle": "要暂停降雪多久？",
+      "snoozeUntil": "暂停至 {time}",
+      "snoozeUntilTomorrow": "暂停至明天 {time}",
+      "snoozeOption15": "15 分钟",
+      "snoozeOption60": "1 小时",
+      "snoozeOptionTomorrow": "到明天早上",
+      "wake": "现在恢复"
+    },
+    "sliders": {
+      "snowfall": "降雪强度",
+      "accumulation": "积雪速度",
+      "wind": "风力",
+      "plowInterval": "扫雪车多久来一次"
+    },
+    "countdown": {
+      "hours": "{hours} 小时 {minutes} 分"
+    },
+    "footer": {
+      "version": "{app} {version}",
+      "quit": "退出雪落"
+    }
+  },
+  "levels": {
+    "snowfall": {
+      "off": "无",
+      "flurries": "小雪",
+      "steady": "稳定",
+      "heavy": "大雪",
+      "whiteout": "暴风雪"
+    },
+    "accumulation": {
+      "slow": "缓慢",
+      "natural": "自然",
+      "fast": "快速",
+      "avalanche": "雪崩级"
+    },
+    "wind": {
+      "calm": "无风",
+      "breezy": "微风",
+      "gusty": "阵风",
+      "stormy": "狂风"
+    }
+  },
+  "mood": {
+    "blizzard": "暴风雪！",
+    "heavy": "大雪纷飞",
+    "soft": "小雪飘落",
+    "flurries": "几点飞雪",
+    "quiet": "清冷安静"
+  },
+  "quality": {
+    "high": "极致",
+    "balanced": "均衡",
+    "battery": "省电",
+    "hints": {
+      "high": "满帧运行",
+      "balanced": "60 帧",
+      "battery": "30 帧，雪量更轻"
+    }
+  },
+  "settings": {
+    "idleBoost": "离开时雪下得更大",
+    "idleBoostHint": "离开越久，积雪越深",
+    "idleOnly": "只在离开时下雪",
+    "idleOnlyHint": "工作时保持安静",
+    "backgroundSnow": "窗口后面也下雪",
+    "backgroundSnowHint": "壁纸前还有一层远处的雪",
+    "frost": "角落结霜",
+    "frostHint": "离开时从屏幕角落悄悄蔓延",
+    "cursorInteraction": "鼠标可以和雪互动",
+    "cursorInteractionHint": "卷起雪花，扫落窗台上的雪",
+    "shakeToShed": "晃动窗口抖落积雪",
+    "shakeToShedHint": "甩动窗口，看雪花飞散",
+    "awayAfter": "多久算“离开”",
+    "awayAfter1": "1 分钟",
+    "awayAfter2": "2 分钟",
+    "awayAfter5": "5 分钟",
+    "awayAfter10": "10 分钟",
+    "quality": "画质",
+    "language": "语言",
+    "languageHint": "切换后立即生效",
+    "languageSystem": "跟随系统",
+    "languageZh": "简体中文",
+    "languageEn": "English",
+    "launchAtLogin": "开机时启动",
+    "launchAtLoginHint": "让每一天都有雪"
+  },
+  "folders": {
+    "introTitle": "装扮你的文件夹",
+    "introText": "挑一款样式，再把文件夹拖到下面。点一下就能恢复原样。",
+    "drop": "把文件夹拖到这里",
+    "or": "或者",
+    "choose": "选择文件夹…",
+    "decoratedHeader": "已装饰",
+    "restoreAll": "全部恢复",
+    "restore": "恢复",
+    "empty": "还没有装饰过的文件夹。",
+    "missing": "找不到文件夹——恢复后可移除记录",
+    "decorated_one": "已装饰 {count} 个文件夹 🎄",
+    "decorated_other": "已装饰 {count} 个文件夹 🎄",
+    "skipped": "跳过 {count} 个：{error}",
+    "allRestored": "已恢复所有文件夹",
+    "restoreFailed": "无法恢复：{error}",
+    "error": "出问题了：{error}",
+    "notDirectory": "不是文件夹"
+  },
+  "folderStyles": {
+    "snowcap": "雪帽",
+    "lights": "彩灯",
+    "gift": "礼物包装",
+    "cabin": "小木屋",
+    "frost": "冰霜",
+    "evergreen": "常青树",
+    "candy": "拐杖糖",
+    "gingerbread": "姜饼"
+  },
+  "tray": {
+    "open": "打开雪落…",
+    "bury": "把桌面埋起来",
+    "plow": "立即派出扫雪车",
+    "clear": "立即清除积雪",
+    "wake": "恢复降雪",
+    "snooze": "暂停降雪",
+    "snooze15": "15 分钟",
+    "snooze60": "1 小时",
+    "snoozeTomorrow": "到明天早上",
+    "snowEnabled": "启用降雪",
+    "quit": "退出雪落"
+  },
+  "dialog": {
+    "chooseFolders": "选择要装饰的文件夹",
+    "decorate": "装饰"
+  },
+  "toast": {
+    "bury": "要来了…… ❄️",
+    "plow": "扫雪车出发了 🚜",
+    "clear": "积雪正在融化 ✨",
+    "snooze": "已暂停 {duration} 🌙",
+    "snoozeTomorrow": "晚安，明天见 🌙",
+    "wake": "早上好！❄️",
+    "languageSaveFailed": "语言设置保存失败"
+  }
+}

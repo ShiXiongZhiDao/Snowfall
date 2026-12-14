@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "upstreamRepository": "https://github.com/Yvsleyen00941/Frostline",
+  "upstreamBaseline": "674586b5352923de907c777e3dc7e15611cb8902",
+  "allowedModifiedUpstreamFiles": [
+    ".gitignore",
+    "dev/panel-mock.js",
+    "package.json",
+    "src/main/main.js",
+    "src/panel/index.html",
+    "src/panel/panel.js",
+    "src/preload/panel.js"
+  ],
+  "allowedNewPathPrefixes": [
+    "src/snowfall/",
+    "scripts/snowfall/",
+    "tests/snowfall/",
+    ".github/workflows/",
+    ".githooks/"
+  ],
+  "allowedNewFiles": [
+    ".gitattributes",
+    "AGENTS.md"
+  ],
+  "protectedUpstreamPaths": [
+    "src/overlay/",
+    "src/native/",
+    "src/main/folders.js",
+    "src/main/ico.js",
+    "src/main/store.js",
+    "src/panel/folderArt.js",
+    "src/panel/panel.css",
+    "src/shared/defaults.js"
+  ]
+}

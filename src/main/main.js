@@ -6,6 +6,8 @@ const path = require('path');
 const { Store } = require('./store');
 const DEFAULTS = require('../shared/defaults');
 const { FolderCustomizer } = require('./folders');
+// snowfall: all display-language plumbing lives under src/snowfall/i18n.
+const { LocaleManager } = require('../snowfall/i18n');
 
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -23,7 +25,7 @@ app.commandLine.appendSwitch('disable-background-timer-throttling');
 if (isWin) app.setAppUserModelId('app.frostline');
 if (isMac && app.dock) app.dock.hide();
 
-let settings, state, folders;
+let settings, state, folders, localeManager;
 let tray = null;
 let panel = null;
 let panelVisibleSince = 0;
@@ -35,6 +37,8 @@ let quitting = false;
 const now = () => Date.now();
 const send = (win, ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
 const broadcast = (ch, data) => { for (const { win } of overlays.values()) send(win, ch, data); };
+// snowfall: main-process UI (tray, native dialogs) translates through the locale manager.
+const t = (key, params) => localeManager.t(key, params);
 
 function displayInfo(d) {
   return {
@@ -60,7 +64,19 @@ function runtimeState() {
 }
 
 function pushStateToPanel() {
-  send(panel, 'panel:state', { settings: settings.all(), runtime: runtimeState() });
+  send(panel, 'panel:state', {
+    settings: settings.all(),
+    runtime: runtimeState(),
+    language: localeManager.state(),
+  });
+}
+
+// snowfall: live language switch. The preference lives outside settings.json.
+function setLanguagePreference(preference) {
+  const language = localeManager.setPreference(preference);
+  updateTrayMenu();
+  pushStateToPanel();
+  return language;
 }
 
 // ------------------------------------------------------------------ overlays
@@ -304,33 +320,34 @@ function trayImage() {
 function updateTrayMenu() {
   if (!tray) return;
   const snoozed = isSnoozed();
+  tray.setToolTip(t('app.name'));
+  // snowfall: tray labels are localized; this menu is rebuilt after a language change.
   const menu = Menu.buildFromTemplate([
-    { label: 'Open Frostline…', click: showPanel },
+    { label: t('tray.open'), click: showPanel },
     { type: 'separator' },
-    { label: 'Bury my desktop', click: () => action('bury') },
-    { label: 'Trigger plow now', click: () => action('plow') },
-    { label: 'Clear snow now', click: () => action('clear') },
+    { label: t('tray.bury'), click: () => action('bury') },
+    { label: t('tray.plow'), click: () => action('plow') },
+    { label: t('tray.clear'), click: () => action('clear') },
     { type: 'separator' },
     snoozed
-      ? { label: 'Wake up (stop snoozing)', click: () => action('wake') }
+      ? { label: t('tray.wake'), click: () => action('wake') }
       : {
-        label: 'Snooze',
+        label: t('tray.snooze'),
         submenu: [
-          { label: '15 minutes', click: () => setSnooze(15) },
-          { label: '1 hour', click: () => setSnooze(60) },
-          { label: 'Until tomorrow', click: () => setSnooze('tomorrow') },
+          { label: t('tray.snooze15'), click: () => setSnooze(15) },
+          { label: t('tray.snooze60'), click: () => setSnooze(60) },
+          { label: t('tray.snoozeTomorrow'), click: () => setSnooze('tomorrow') },
         ],
       },
-    { label: 'Snow enabled', type: 'checkbox', checked: settings.get('enabled'), click: (i) => applySetting('enabled', i.checked) },
+    { label: t('tray.snowEnabled'), type: 'checkbox', checked: settings.get('enabled'), click: (i) => applySetting('enabled', i.checked) },
     { type: 'separator' },
-    { label: 'Quit Frostline', click: () => { quitting = true; app.quit(); } },
+    { label: t('tray.quit'), click: () => { quitting = true; app.quit(); } },
   ]);
   tray._menu = menu;
 }
 
 function createTray() {
   tray = new Tray(trayImage());
-  tray.setToolTip('Frostline');
   updateTrayMenu();
   tray.on('click', togglePanel);
   tray.on('right-click', () => tray.popUpContextMenu(tray._menu));
@@ -384,7 +401,13 @@ function registerIpc() {
     if (o && !isActive()) o.win.hide();
   });
 
-  ipcMain.handle('panel:get', () => ({ settings: settings.all(), runtime: runtimeState(), platform: process.platform, version: app.getVersion() }));
+  ipcMain.handle('panel:get', () => ({
+    settings: settings.all(),
+    runtime: runtimeState(),
+    platform: process.platform,
+    version: app.getVersion(),
+    language: localeManager.state(),
+  }));
   ipcMain.handle('panel:stats', () => {
     let area = 0, maxDepth = 0, fps = 0, n = 0, flakes = 0, plows = 0;
     for (const o of overlays.values()) {
@@ -399,14 +422,16 @@ function registerIpc() {
   ipcMain.on('panel:action', (_e, name, arg) => action(name, arg));
   ipcMain.on('panel:hide', hidePanel);
   ipcMain.on('panel:quit', () => { quitting = true; app.quit(); });
+  // snowfall: the panel asks main to persist and apply a language preference.
+  ipcMain.handle('snowfall:set-language', (_e, preference) => setLanguagePreference(preference));
 
   ipcMain.handle('folders:list', () => folders.list());
   ipcMain.handle('folders:choose', async () => {
     dialogOpen = true;
     try {
       const r = await dialog.showOpenDialog(panel, {
-        title: 'Choose folders to decorate',
-        buttonLabel: 'Decorate',
+        title: t('dialog.chooseFolders'),
+        buttonLabel: t('dialog.decorate'),
         defaultPath: app.getPath('desktop'),
         properties: ['openDirectory', 'multiSelections', 'createDirectory'],
       });
@@ -468,6 +493,9 @@ function devRemote() {
 // ------------------------------------------------------------------ boot
 app.whenReady().then(() => {
   const userData = app.getPath('userData');
+  const systemLocale = typeof app.getSystemLocale === 'function' ? app.getSystemLocale() : app.getLocale();
+  // snowfall: resolve the first locale before any tray, dialog or window text exists.
+  localeManager = new LocaleManager({ userDataDir: userData, systemLocale });
   settings = new Store(path.join(userData, 'settings.json'), DEFAULTS);
   state = new Store(path.join(userData, 'state.json'), { snoozedUntil: 0, nextPlowAt: 0, firstRun: true, folders: {} });
   folders = new FolderCustomizer(userData, state);

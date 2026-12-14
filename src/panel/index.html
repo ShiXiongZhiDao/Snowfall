@@ -1,9 +1,9 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
-<title>Frostline</title>
+<title>Snowfall</title>
 <link rel="stylesheet" href="./panel.css">
 </head>
 <body>
@@ -21,6 +21,7 @@
   </defs>
 </svg>
 
+<!-- snowfall: static text is bound with data-i18n; dynamic text uses t() from panel.js. -->
 <div class="shell" id="shell">
   <canvas id="sky"></canvas>
 
@@ -28,26 +29,26 @@
     <div class="brand">
       <div class="logo"><svg><use href="#i-flake"/></svg></div>
       <div class="titles">
-        <h1>Frostline</h1>
-        <p id="status">Getting the snow ready…</p>
+        <h1 data-i18n="app.name">Snowfall</h1>
+        <p id="status" data-i18n="panel.status.ready">Getting the snow ready…</p>
       </div>
     </div>
-    <label class="switch" title="Snow on / off">
+    <label class="switch" title="Snow on / off" data-i18n-title="panel.toggleTitle">
       <input type="checkbox" id="enabled">
       <span class="track"><span class="knob"></span></span>
     </label>
   </header>
 
   <div class="chips">
-    <div class="chip"><span class="k">Deepest drift</span><span class="v" id="st-depth">0.0<small> cm</small></span></div>
-    <div class="chip"><span class="k">Flakes in the air</span><span class="v" id="st-flakes">0</span></div>
-    <div class="chip"><span class="k">Next plow</span><span class="v" id="st-plow">—</span></div>
+    <div class="chip"><span class="k" data-i18n="panel.chips.depth">Deepest drift</span><span class="v" id="st-depth"><span id="st-depth-val" data-i18n-dynamic>0.0</span> <small data-i18n="units.centimeters">cm</small></span></div>
+    <div class="chip"><span class="k" data-i18n="panel.chips.flakes">Flakes in the air</span><span class="v" id="st-flakes" data-i18n-dynamic>0</span></div>
+    <div class="chip"><span class="k" data-i18n="panel.chips.nextPlow">Next plow</span><span class="v" id="st-plow" data-i18n-dynamic>—</span></div>
   </div>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="snow" class="on"><svg><use href="#i-cloud"/></svg>Weather</button>
-    <button data-tab="folders"><svg><use href="#i-folder"/></svg>Folders</button>
-    <button data-tab="settings"><svg><use href="#i-gear"/></svg>Settings</button>
+    <button data-tab="snow" class="on"><svg><use href="#i-cloud"/></svg><span data-i18n="panel.tabs.weather">Weather</span></button>
+    <button data-tab="folders"><svg><use href="#i-folder"/></svg><span data-i18n="panel.tabs.folders">Folders</span></button>
+    <button data-tab="settings"><svg><use href="#i-gear"/></svg><span data-i18n="panel.tabs.settings">Settings</span></button>
     <i class="ink" id="ink"></i>
   </nav>
 
@@ -57,37 +58,37 @@
       <button class="tile hero" data-act="bury">
         <canvas class="tile-sky"></canvas>
         <span class="hero-icon"><svg><use href="#i-cloud"/></svg></span>
-        <span class="hero-text"><b>Bury my desktop</b><small>A 20-second blizzard. You've been warned.</small></span>
+        <span class="hero-text"><b data-i18n="panel.weather.buryTitle">Bury my desktop</b><small data-i18n="panel.weather.burySubtitle">A 20-second blizzard. You've been warned.</small></span>
         <span class="hero-arrow">❄</span>
       </button>
       <div class="tiles">
-        <button class="tile" data-act="plow"><span class="ic plow"><svg><use href="#i-plow"/></svg></span><b>Send the plow</b><small>Sweeps every ledge</small></button>
-        <button class="tile" data-act="clear"><span class="ic clear"><svg><use href="#i-sparkle"/></svg></span><b>Clear snow</b><small>Melt it all away</small></button>
-        <button class="tile" data-act="snooze"><span class="ic moon"><svg><use href="#i-moon"/></svg></span><b>Snooze</b><small id="snooze-sub">Pause for a while</small></button>
+        <button class="tile" data-act="plow"><span class="ic plow"><svg><use href="#i-plow"/></svg></span><b data-i18n="panel.weather.plowTitle">Send the plow</b><small data-i18n="panel.weather.plowSubtitle">Sweeps every ledge</small></button>
+        <button class="tile" data-act="clear"><span class="ic clear"><svg><use href="#i-sparkle"/></svg></span><b data-i18n="panel.weather.clearTitle">Clear snow</b><small data-i18n="panel.weather.clearSubtitle">Melt it all away</small></button>
+        <button class="tile" data-act="snooze"><span class="ic moon"><svg><use href="#i-moon"/></svg></span><b data-i18n="panel.weather.snoozeTitle">Snooze</b><small id="snooze-sub" data-i18n="panel.weather.snoozeSubtitle">Pause for a while</small></button>
       </div>
       <div class="sheet" id="snooze-sheet">
-        <span class="sheet-title" id="snooze-title">Snooze the snow for…</span>
+        <span class="sheet-title" id="snooze-title" data-i18n="panel.weather.snoozeSheetTitle">Snooze the snow for…</span>
         <div class="seg" id="snooze-opts">
-          <button data-min="15">15 min</button><button data-min="60">1 hour</button><button data-min="tomorrow">Until tomorrow</button>
+          <button data-min="15" data-i18n="panel.weather.snoozeOption15">15 min</button><button data-min="60" data-i18n="panel.weather.snoozeOption60">1 hour</button><button data-min="tomorrow" data-i18n="panel.weather.snoozeOptionTomorrow">Until tomorrow</button>
         </div>
-        <button class="wake" id="wake">Wake up now</button>
+        <button class="wake" id="wake" data-i18n="panel.weather.wake">Wake up now</button>
       </div>
 
       <div class="card sliders">
         <div class="row">
-          <div class="lbl"><span>Snowfall</span><em id="lv-snowfall"></em></div>
+          <div class="lbl"><span data-i18n="panel.sliders.snowfall">Snowfall</span><em id="lv-snowfall"></em></div>
           <input type="range" min="0" max="1" step="0.01" data-set="snowfall">
         </div>
         <div class="row">
-          <div class="lbl"><span>Pile-up speed</span><em id="lv-accumulation"></em></div>
+          <div class="lbl"><span data-i18n="panel.sliders.accumulation">Pile-up speed</span><em id="lv-accumulation"></em></div>
           <input type="range" min="0" max="1" step="0.01" data-set="accumulation">
         </div>
         <div class="row">
-          <div class="lbl"><span>Wind</span><em id="lv-wind"></em></div>
+          <div class="lbl"><span data-i18n="panel.sliders.wind">Wind</span><em id="lv-wind"></em></div>
           <input type="range" min="0" max="1" step="0.01" data-set="wind">
         </div>
         <div class="row">
-          <div class="lbl"><span>The plow comes every</span><em id="lv-plow"></em></div>
+          <div class="lbl"><span data-i18n="panel.sliders.plowInterval">The plow comes every</span><em id="lv-plow"></em></div>
           <input type="range" min="0" max="6" step="1" id="plow-interval">
         </div>
       </div>
@@ -95,45 +96,53 @@
 
     <!-- ============================================================ FOLDERS -->
     <section class="view" data-view="folders">
-      <div class="intro"><b>Dress up your folders</b><span>Pick a look, then drop folders below. One click puts them back.</span></div>
+      <div class="intro"><b data-i18n="folders.introTitle">Dress up your folders</b><span data-i18n="folders.introText">Pick a look, then drop folders below. One click puts them back.</span></div>
       <div class="styles" id="styles"></div>
       <div class="drop" id="drop">
         <div class="drop-art"><svg><use href="#i-folder"/></svg><span class="drop-plus"><svg><use href="#i-plus"/></svg></span></div>
-        <div class="drop-text"><b>Drop folders here</b><span>or <button class="link" id="choose">choose folders…</button></span></div>
+        <div class="drop-text"><b data-i18n="folders.drop">Drop folders here</b><span><span data-i18n="folders.or">or</span> <button class="link" id="choose" data-i18n="folders.choose">choose folders…</button></span></div>
       </div>
-      <div class="list-head"><span>Decorated</span><button class="link" id="restore-all">Restore all</button></div>
+      <div class="list-head"><span data-i18n="folders.decoratedHeader">Decorated</span><button class="link" id="restore-all" data-i18n="folders.restoreAll">Restore all</button></div>
       <ul class="list" id="folder-list"></ul>
     </section>
 
     <!-- ============================================================ SETTINGS -->
     <section class="view" data-view="settings">
+      <div class="card">
+        <div class="lbl solo"><span data-i18n="settings.language">Language</span><em data-i18n="settings.languageHint">Applies immediately</em></div>
+        <div class="seg" id="language-seg">
+          <button data-v="system" data-i18n="settings.languageSystem">Follow system</button>
+          <button data-v="zh-CN" data-i18n="settings.languageZh">简体中文</button>
+          <button data-v="en-US" data-i18n="settings.languageEn">English</button>
+        </div>
+      </div>
       <div class="card toggles">
-        <label class="toggle"><span><b>Snow harder while I'm away</b><small>The longer you're gone, the deeper it gets</small></span><input type="checkbox" data-set="idleBoost"><i></i></label>
-        <label class="toggle"><span><b>Only snow while I'm away</b><small>Stays calm while you work</small></span><input type="checkbox" data-set="idleOnly"><i></i></label>
-        <label class="toggle"><span><b>Snow behind windows</b><small>A far layer falling on your wallpaper</small></span><input type="checkbox" data-set="backgroundSnow"><i></i></label>
-        <label class="toggle"><span><b>Frost in the corners</b><small>Creeps in while you're away</small></span><input type="checkbox" data-set="frost"><i></i></label>
-        <label class="toggle"><span><b>Cursor plays with snow</b><small>Swirl flakes, swipe snow off ledges</small></span><input type="checkbox" data-set="cursorInteraction"><i></i></label>
-        <label class="toggle"><span><b>Shake windows to drop snow</b><small>Fling a window and watch it fly</small></span><input type="checkbox" data-set="shakeToShed"><i></i></label>
+        <label class="toggle"><span><b data-i18n="settings.idleBoost">Snow harder while I'm away</b><small data-i18n="settings.idleBoostHint">The longer you're gone, the deeper it gets</small></span><input type="checkbox" data-set="idleBoost"><i></i></label>
+        <label class="toggle"><span><b data-i18n="settings.idleOnly">Only snow while I'm away</b><small data-i18n="settings.idleOnlyHint">Stays calm while you work</small></span><input type="checkbox" data-set="idleOnly"><i></i></label>
+        <label class="toggle"><span><b data-i18n="settings.backgroundSnow">Snow behind windows</b><small data-i18n="settings.backgroundSnowHint">A far layer falling on your wallpaper</small></span><input type="checkbox" data-set="backgroundSnow"><i></i></label>
+        <label class="toggle"><span><b data-i18n="settings.frost">Frost in the corners</b><small data-i18n="settings.frostHint">Creeps in while you're away</small></span><input type="checkbox" data-set="frost"><i></i></label>
+        <label class="toggle"><span><b data-i18n="settings.cursorInteraction">Cursor plays with snow</b><small data-i18n="settings.cursorInteractionHint">Swirl flakes, swipe snow off ledges</small></span><input type="checkbox" data-set="cursorInteraction"><i></i></label>
+        <label class="toggle"><span><b data-i18n="settings.shakeToShed">Shake windows to drop snow</b><small data-i18n="settings.shakeToShedHint">Fling a window and watch it fly</small></span><input type="checkbox" data-set="shakeToShed"><i></i></label>
       </div>
       <div class="card">
-        <div class="lbl solo"><span>"Away" after</span></div>
+        <div class="lbl solo"><span data-i18n="settings.awayAfter">"Away" after</span></div>
         <div class="seg" data-seg="idleThresholdMin">
-          <button data-v="1">1 min</button><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button>
+          <button data-v="1" data-i18n="settings.awayAfter1">1 min</button><button data-v="2" data-i18n="settings.awayAfter2">2 min</button><button data-v="5" data-i18n="settings.awayAfter5">5 min</button><button data-v="10" data-i18n="settings.awayAfter10">10 min</button>
         </div>
-        <div class="lbl solo"><span>Quality</span><em id="q-hint"></em></div>
+        <div class="lbl solo"><span data-i18n="settings.quality">Quality</span><em id="q-hint"></em></div>
         <div class="seg" data-seg="quality">
-          <button data-v="high">Ultra</button><button data-v="balanced">Balanced</button><button data-v="battery">Battery</button>
+          <button data-v="high" data-i18n="quality.high">Ultra</button><button data-v="balanced" data-i18n="quality.balanced">Balanced</button><button data-v="battery" data-i18n="quality.battery">Battery</button>
         </div>
       </div>
       <div class="card toggles">
-        <label class="toggle"><span><b>Launch at login</b><small>Let it snow every day</small></span><input type="checkbox" data-set="launchAtLogin"><i></i></label>
+        <label class="toggle"><span><b data-i18n="settings.launchAtLogin">Launch at login</b><small data-i18n="settings.launchAtLoginHint">Let it snow every day</small></span><input type="checkbox" data-set="launchAtLogin"><i></i></label>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <span id="ver">Frostline</span>
-    <button class="link" id="quit">Quit Frostline</button>
+    <span id="ver" data-i18n-dynamic>Snowfall</span>
+    <button class="link" id="quit" data-i18n="panel.footer.quit">Quit Snowfall</button>
   </footer>
   <div class="toast" id="toast"></div>
 </div>
