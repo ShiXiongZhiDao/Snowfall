@@ -101,6 +101,26 @@ test('update preferences persist and survive a corrupt file', (t) => {
   assert.throws(() => preferences.setLastAutoCheckAt(-1), TypeError);
 });
 
+test('preference writes keep the previous file and memory when the atomic rename fails', (t) => {
+  const dir = tempDir(t);
+  const preferences = new UpdatePreferences({ userDataDir: dir });
+  preferences.setAutoCheck(false);
+  const file = path.join(dir, 'snowfall-update.json');
+  const before = fs.readFileSync(file, 'utf8');
+  const originalRenameSync = fs.renameSync;
+  fs.renameSync = () => {
+    throw new Error('rename failed');
+  };
+  try {
+    assert.throws(() => preferences.setAutoCheck(true), /rename failed/);
+  } finally {
+    fs.renameSync = originalRenameSync;
+  }
+  assert.equal(preferences.getAutoCheck(), false);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+  assert.equal(fs.existsSync(`${file}.tmp`), false);
+});
+
 test('portable detection and platform support are explicit', () => {
   assert.equal(isPortableEnvironment({}), false);
   assert.equal(isPortableEnvironment({ PORTABLE_EXECUTABLE_DIR: 'C:\\Portable' }), true);
@@ -169,6 +189,52 @@ test('manual check moves through available, download, downloaded and install', a
 
     state = service.install();
     assert.equal(state.status, 'installing');
+    assert.deepEqual(updater.quitCalls, [{ isSilent: true, isForceRunAfter: true }]);
+  } finally {
+    service.stop();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('manual download and install failures keep their retry context', async (t) => {
+  const { service, updater, dir } = makeService(t);
+  try {
+    updater.checkImpl = async () => {
+      updater.emit('update-available', { version: '0.2.1' });
+      return { isUpdateAvailable: true, updateInfo: { version: '0.2.1' } };
+    };
+    await service.check({ manual: true });
+
+    updater.downloadImpl = async () => {
+      throw Object.assign(new Error('offline'), { code: 'ERR_NETWORK' });
+    };
+    let state = await service.download();
+    assert.equal(state.status, 'available');
+    assert.equal(state.error, 'download');
+    assert.equal(state.availableVersion, '0.2.1');
+    assert.equal(state.progress, null);
+
+    updater.downloadImpl = async () => {
+      updater.emit('update-downloaded', { version: '0.2.1' });
+    };
+    state = await service.download();
+    assert.equal(state.status, 'downloaded');
+    assert.equal(state.error, null);
+
+    updater.quitAndInstall = () => {
+      throw Object.assign(new Error('installer spawn failed'), { code: 'ERR_INSTALL' });
+    };
+    state = service.install();
+    assert.equal(state.status, 'downloaded');
+    assert.equal(state.error, 'install');
+    assert.equal(state.availableVersion, '0.2.1');
+
+    updater.quitAndInstall = (options) => {
+      updater.quitCalls.push(options);
+    };
+    state = service.install();
+    assert.equal(state.status, 'installing');
+    assert.equal(state.error, null);
     assert.deepEqual(updater.quitCalls, [{ isSilent: true, isForceRunAfter: true }]);
   } finally {
     service.stop();

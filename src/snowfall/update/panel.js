@@ -2,6 +2,9 @@ const api = window.frost;
 const update = api && api.update;
 
 if (update) {
+  const ATTENTION_STATUSES = new Set(['available', 'downloaded']);
+  const CHECK_STATUSES = new Set(['idle', 'up-to-date', 'error']);
+  const RELEASE_STATUSES = new Set(['available', 'downloading', 'downloaded']);
   const card = document.querySelector('[data-update-card]');
   if (card) {
     const t = (key, params) => api.i18n.t(key, params);
@@ -57,7 +60,7 @@ if (update) {
       if (settingsTab) {
         settingsTab.classList.toggle(
           'update-dot',
-          visible && (state.status === 'available' || state.status === 'downloaded'),
+          visible && ATTENTION_STATUSES.has(state.status),
         );
       }
       if (!visible) return;
@@ -66,7 +69,7 @@ if (update) {
       autoRow.hidden = !supported;
       autoCheck.checked = !!state.autoCheck;
 
-      const errorCode = localError || (state.status === 'error' ? (state.error || 'check') : null);
+      const errorCode = localError || state.error || (state.status === 'error' ? 'check' : null);
       errorEl.hidden = !errorCode;
       errorEl.textContent = errorCode ? errorMessage(errorCode) : '';
       const message = !errorCode && state.status !== 'error' ? statusMessage(state) : '';
@@ -78,11 +81,10 @@ if (update) {
       progressEl.hidden = !downloading;
       progressEl.value = percent;
 
-      checkButton.hidden = !['idle', 'up-to-date', 'error'].includes(state.status);
+      checkButton.hidden = !CHECK_STATUSES.has(state.status);
       downloadButton.hidden = state.status !== 'available';
       installButton.hidden = state.status !== 'downloaded';
-      releaseButton.hidden = !['available', 'downloading', 'downloaded'].includes(state.status)
-        || !state.availableVersion;
+      releaseButton.hidden = !RELEASE_STATUSES.has(state.status) || !state.availableVersion;
       releasesButton.hidden = state.status !== 'portable';
 
       if (pendingOpenSettings) {
