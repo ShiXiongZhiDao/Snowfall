@@ -4,7 +4,7 @@ const {
 } = require('electron');
 const path = require('path');
 const { Store } = require('./store');
-const DEFAULTS = require('../shared/defaults');
+const { DEFAULTS, applyLaunchAtLogin } = require('../snowfall/settings');
 const { FolderCustomizer } = require('./folders');
 // snowfall: all display-language plumbing lives under src/snowfall/i18n.
 const { LocaleManager } = require('../snowfall/i18n');
@@ -223,9 +223,7 @@ function applySetting(key, value) {
     if (value) wake();
     else command('snooze');
   }
-  if (key === 'launchAtLogin') {
-    try { app.setLoginItemSettings({ openAtLogin: !!value, openAsHidden: true }); } catch { /* unsupported */ }
-  }
+  if (key === 'launchAtLogin') applyLaunchAtLogin(app, value);
   broadcast('overlay:settings', settings.all());
   pushStateToPanel();
   updateTrayMenu();
@@ -504,6 +502,8 @@ app.whenReady().then(() => {
   // snowfall: resolve the first locale before any tray, dialog or window text exists.
   localeManager = new LocaleManager({ userDataDir: userData, systemLocale });
   settings = new Store(path.join(userData, 'settings.json'), DEFAULTS);
+  // snowfall: make the default launch-at-login state take effect on first run.
+  applyLaunchAtLogin(app, settings.get('launchAtLogin'));
   state = new Store(path.join(userData, 'state.json'), { snoozedUntil: 0, nextPlowAt: 0, firstRun: true, folders: {} });
   folders = new FolderCustomizer(userData, state);
 

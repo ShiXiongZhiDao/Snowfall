@@ -1,7 +1,6 @@
 {
   "about": {
     "origin": "Snowfall is based on Frostline and is maintained and extended by ShiXiongZhiDao.",
-    "qrDisclosure": "The WeChat Official Account and payment QR codes load from a public image repository and aren't bundled with the installer.",
     "authorTitle": "About the Author",
     "website": "Official Website",
     "github": "GitHub",

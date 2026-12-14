@@ -65,8 +65,10 @@ if (support) {
   });
   const revealSupport = () => {
     if (!support.open || !paymentSettled()) return;
+    const view = support.closest('.view');
+    if (!view) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    support.scrollIntoView({ block: 'end', behavior: reducedMotion ? 'auto' : 'smooth' });
+    view.scrollTo({ top: view.scrollHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
   support.addEventListener('toggle', () => {
