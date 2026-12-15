@@ -11,7 +11,30 @@
 <body>
 <svg width="0" height="0" style="position:absolute">
   <defs>
-    <symbol id="i-flake" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M4.4 10.3l3.2.9-.9 3.1M19.6 13.7l-3.2-.9.9-3.1M4.4 13.7l3.2-.9-.9-3.1M19.6 10.3l-3.2.9.9 3.1"/></g></symbol>
+    <!-- snowfall: the panel mark mirrors src/snowfall/brand/mark.svg so dark surfaces can use the currentColor variant. -->
+    <symbol id="i-flake" viewBox="0 0 1024 1024">
+      <defs>
+        <mask id="i-flake-cut" maskUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024">
+          <rect x="-512" y="-512" width="1024" height="1024" fill="#FFFFFF"/>
+          <circle r="27" fill="#000000"/>
+        </mask>
+        <g id="i-flake-arm" fill="none" stroke="currentColor" stroke-linecap="round">
+          <line x1="0" y1="0" x2="0" y2="-364" stroke-width="56"/>
+          <path d="M 0 -236 L -98 -332 M 0 -236 L 98 -332 M 0 -150 L -54 -206 M 0 -150 L 54 -206" stroke-width="44"/>
+        </g>
+      </defs>
+      <g transform="translate(512 512)">
+        <g mask="url(#i-flake-cut)">
+          <use href="#i-flake-arm"/>
+          <use href="#i-flake-arm" transform="rotate(60)"/>
+          <use href="#i-flake-arm" transform="rotate(120)"/>
+          <use href="#i-flake-arm" transform="rotate(180)"/>
+          <use href="#i-flake-arm" transform="rotate(240)"/>
+          <use href="#i-flake-arm" transform="rotate(300)"/>
+          <circle r="70" fill="currentColor"/>
+        </g>
+      </g>
+    </symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15.5A4.5 4.5 0 1 1 8 6.7 5.5 5.5 0 0 1 18.6 9 3.5 3.5 0 0 1 18 15.5Z"/><path d="M8 19h.01M12 18h.01M16 19h.01M10 21.5h.01M14 21.5h.01"/></g></symbol>
     <symbol id="i-plow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15.5V9.5h7v6M9.5 15.5V7.2c0-.7.5-1.2 1.2-1.2h3.4c.5 0 .9.3 1.1.7l1.6 3.8v5"/><path d="M16.8 10.5h1.4M19.5 6.5c-.9 3-.9 6.5 0 10"/><circle cx="6" cy="17.3" r="2"/><circle cx="14.5" cy="17.3" r="2"/></g></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15.5l.8 2 2 .7-2 .8-.8 2-.7-2-2-.8 2-.7Z"/></g></symbol>
