@@ -31,7 +31,14 @@
   ],
   "allowedNewFiles": [
     ".gitattributes",
-    "AGENTS.md"
+    "AGENTS.md",
+    "README.zh-TW.md",
+    "docs/PRODUCT.en-US.md",
+    "docs/PRODUCT.zh-CN.md",
+    "docs/PRODUCT.zh-TW.md",
+    "docs/USER_GUIDE.en-US.md",
+    "docs/USER_GUIDE.zh-CN.md",
+    "docs/USER_GUIDE.zh-TW.md"
   ],
   "protectedUpstreamPaths": [
     "src/overlay/",
