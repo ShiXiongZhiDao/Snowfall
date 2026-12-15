@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Snowfall — 经典六瓣 · 冰白浅蓝</title>
+  <desc>Classic six-arm snowflake on an icy pale-blue gradient. Final app icon.</desc>
+  <defs>
+    <!-- 背景：冰白浅蓝渐变（左上白 → 右下浅蓝） -->
+    <linearGradient id="bg" x1="0" y1="0" x2="0.5" y2="1" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#E8F4FF"/>
+      <stop offset="1" stop-color="#C9E5FF"/>
+    </linearGradient>
+
+    <!-- 镂空遮罩：雪花中心的小圆孔透出背景 -->
+    <mask id="cut" maskUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024">
+      <rect x="-512" y="-512" width="1024" height="1024" fill="#FFFFFF"/>
+      <circle r="27" fill="#000000"/>
+    </mask>
+
+    <!-- 单条雪花臂：主臂 + 两层 V 形分支 -->
+    <g id="arm" fill="none" stroke="#2E7CF0" stroke-linecap="round">
+      <line x1="0" y1="0" x2="0" y2="-364" stroke-width="56"/>
+      <path d="M 0 -236 L -98 -332 M 0 -236 L 98 -332 M 0 -150 L -54 -206 M 0 -150 L 54 -206" stroke-width="44"/>
+    </g>
+  </defs>
+
+  <!-- 全出血背景 -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- 六瓣雪花 -->
+  <g transform="translate(512 512)">
+    <g mask="url(#cut)">
+      <use href="#arm"/>
+      <use href="#arm" transform="rotate(60)"/>
+      <use href="#arm" transform="rotate(120)"/>
+      <use href="#arm" transform="rotate(180)"/>
+      <use href="#arm" transform="rotate(240)"/>
+      <use href="#arm" transform="rotate(300)"/>
+      <circle r="70" fill="#2E7CF0"/>
+    </g>
+  </g>
+</svg>
