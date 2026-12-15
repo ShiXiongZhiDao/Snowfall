@@ -4,7 +4,7 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 
 ## Boundaries
 
-- Product code, public tests, public user documentation and locale resources belong here.
+- Product code, public tests, public user documentation and locale resources belong here. Public user documentation lives in `README.md`, `README.zh-CN.md`, `README.zh-TW.md` and the `docs/PRODUCT.*.md` and `docs/USER_GUIDE.*.md` files.
 - Internal architecture decisions, plans, research, prompts, internal test logs, upstream sync records and private data belong outside this repository. Never copy, link to or depend on them from product code, build scripts or workflows.
 - Never commit real `.env` files, API keys, tokens, passwords, certificates or private keys. A secret that was ever public must be rotated; deleting the current file is not enough.
 - Do not add Git submodules, build-time downloads or runtime dependencies on a private repository.
