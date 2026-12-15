@@ -31,8 +31,12 @@ if (update) {
     let pendingOpenSettings = false;
 
     function formatSize(bytes) {
-      if (!Number.isFinite(bytes) || bytes < 0) return '—';
-      return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+      return new Intl.NumberFormat(api.i18n.locale(), {
+        style: 'unit',
+        unit: 'megabyte',
+        unitDisplay: 'short',
+        maximumFractionDigits: 2,
+      }).format(bytes / (1024 * 1024));
     }
 
     function errorMessage(code) {
@@ -105,7 +109,9 @@ if (update) {
       giteeInfo.hidden = !showGiteeInfo;
       if (showGiteeInfo) {
         giteeFile.textContent = t('update.gitee.file', { file: state.fileInfo.name || '' });
-        giteeSize.textContent = t('update.gitee.size', { size: formatSize(state.fileInfo.size) });
+        const hasSize = Number.isFinite(state.fileInfo.size) && state.fileInfo.size >= 0;
+        giteeSize.hidden = !hasSize;
+        giteeSize.textContent = hasSize ? t('update.gitee.size', { size: formatSize(state.fileInfo.size) }) : '';
         giteeSha512.textContent = t('update.gitee.sha512', { sha512: state.fileInfo.sha512 || '' });
       }
 

@@ -1,10 +1,11 @@
 'use strict';
 
+const path = require('node:path');
 const {
   AUTO_CHECK_INTERVAL_MS,
   AUTO_CHECK_START_DELAY_MS,
   UPDATE_ERRORS,
-  UPDATE_FEED_CONFIG,
+  UPDATE_GITEE_FEED,
   UPDATE_SOURCE,
   UPDATE_STATUS,
 } = require('./constants');
@@ -15,6 +16,11 @@ const OPERATIONS = Object.freeze({
   CHECK: 'check',
   DOWNLOAD: 'download',
   INSTALL: 'install',
+});
+
+const NO_GITEE_DISCOVERY = Object.freeze({
+  source: null,
+  fileInfo: null,
 });
 
 function normalizeProgress(info = {}) {
@@ -33,7 +39,7 @@ function markerFileInfo(info) {
   const file = files[0];
   if (!file || typeof file.url !== 'string') return null;
   return {
-    name: file.url,
+    name: path.basename(file.url),
     size: Number.isFinite(Number(file.size)) ? Number(file.size) : null,
     sha512: typeof file.sha512 === 'string' ? file.sha512 : '',
   };
@@ -86,7 +92,6 @@ class UpdateService {
       currentVersion: typeof currentVersion === 'string' ? currentVersion : '',
       availableVersion: null,
       source: null,
-      manualDownload: false,
       fileInfo: null,
       progress: null,
       error: null,
@@ -101,6 +106,7 @@ class UpdateService {
     const state = this._state;
     return {
       ...state,
+      manualDownload: state.source === UPDATE_SOURCE.GITEE,
       fileInfo: state.fileInfo ? { ...state.fileInfo } : null,
       progress: state.progress ? { ...state.progress } : null,
     };
@@ -129,7 +135,7 @@ class UpdateService {
   }
 
   async download() {
-    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.AVAILABLE || this._state.manualDownload === true) {
+    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.AVAILABLE || this._state.source === UPDATE_SOURCE.GITEE) {
       return this.getState();
     }
     this._operation = {
@@ -158,7 +164,7 @@ class UpdateService {
   }
 
   install() {
-    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.DOWNLOADED || this._state.manualDownload === true) {
+    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.DOWNLOADED || this._state.source === UPDATE_SOURCE.GITEE) {
       return this.getState();
     }
     this._operation = {
@@ -200,7 +206,6 @@ class UpdateService {
       manual,
       previous,
       errorHandled: false,
-      source: UPDATE_SOURCE.GITHUB,
     };
     if (!manual) {
       try {
@@ -210,29 +215,27 @@ class UpdateService {
       }
     }
     this._setState({
+      ...NO_GITEE_DISCOVERY,
       status: UPDATE_STATUS.CHECKING,
       error: null,
       progress: null,
       availableVersion: null,
-      source: null,
-      manualDownload: false,
-      fileInfo: null,
     });
     try {
       try {
-        const result = await this._checkFromSource(UPDATE_SOURCE.GITHUB);
+        const result = await this.updater.checkForUpdates();
         this._applyCheckResult(result, UPDATE_SOURCE.GITHUB);
       } catch (primaryError) {
         // Gitee is discovery-only: this marker check never downloads or installs.
         this._log('warn', 'GitHub update check failed; trying Gitee version marker', primaryError);
         try {
-          const result = await this._checkFromSource(UPDATE_SOURCE.GITEE);
+          const result = await this._checkGiteeMarker();
           this._applyCheckResult(result, UPDATE_SOURCE.GITEE);
         } catch (fallbackError) {
           this._log('warn', 'Gitee update marker check failed', fallbackError);
           this._handleError(fallbackError);
         } finally {
-          this._restoreGitHubFeed();
+          this._restorePrimaryFeed();
         }
       }
     } finally {
@@ -242,37 +245,30 @@ class UpdateService {
     return this.getState();
   }
 
-  async _checkFromSource(source) {
-    this._operation.source = source;
-    this._selectFeed(source);
+  async _checkGiteeMarker() {
+    if (typeof this.updater.setFeedURL !== 'function') {
+      throw new Error('Updater does not support Gitee marker feed');
+    }
+    this.updater.setFeedURL(UPDATE_GITEE_FEED);
     return this.updater.checkForUpdates();
   }
 
-  _selectFeed(source) {
-    const feed = UPDATE_FEED_CONFIG[source];
-    if (!feed) throw new Error(`Unknown update source: ${source}`);
-    if (typeof this.updater.setFeedURL !== 'function') {
-      throw new Error('Updater does not support source switching');
-    }
-    this.updater.setFeedURL(feed);
-  }
-
-  _restoreGitHubFeed() {
+  _restorePrimaryFeed() {
     try {
-      this._selectFeed(UPDATE_SOURCE.GITHUB);
+      // The primary feed comes from app-update.yml (or dev-app-update.yml).
+      // Clearing the runtime override reloads that configured feed.
+      this.updater.updateConfigPath = null;
     } catch (error) {
-      this._log('warn', 'could not restore GitHub update feed', error);
+      this._log('warn', 'could not restore primary update feed', error);
     }
   }
 
   _applyCheckResult(result, source) {
     if (result == null) {
       this._setState({
+        ...NO_GITEE_DISCOVERY,
         status: UPDATE_STATUS.IDLE,
         availableVersion: null,
-        source: null,
-        manualDownload: false,
-        fileInfo: null,
         error: null,
         progress: null,
       });
@@ -284,7 +280,6 @@ class UpdateService {
         status: UPDATE_STATUS.AVAILABLE,
         availableVersion: typeof info.version === 'string' ? info.version : null,
         source,
-        manualDownload: source === UPDATE_SOURCE.GITEE,
         fileInfo: source === UPDATE_SOURCE.GITEE ? markerFileInfo(info) : null,
         error: null,
         progress: null,
@@ -292,13 +287,22 @@ class UpdateService {
       return;
     }
     this._setState({
+      ...NO_GITEE_DISCOVERY,
       status: UPDATE_STATUS.UP_TO_DATE,
       availableVersion: null,
-      source: null,
-      manualDownload: false,
-      fileInfo: null,
       error: null,
       progress: null,
+    });
+  }
+
+  _restorePreviousState(previous, error) {
+    this._setState({
+      status: previous.status,
+      availableVersion: previous.availableVersion,
+      source: previous.source ?? null,
+      fileInfo: previous.fileInfo ? { ...previous.fileInfo } : null,
+      progress: previous.progress,
+      error,
     });
   }
 
@@ -313,38 +317,18 @@ class UpdateService {
     const code = mapUpdateError(error, operation.kind);
     this._log('warn', `update ${operation.kind} failed`, error);
     if (!operation.manual && operation.kind === OPERATIONS.CHECK && operation.previous) {
-      const previous = operation.previous;
-      this._setState({
-        status: previous.status,
-        availableVersion: previous.availableVersion,
-        source: previous.source ?? null,
-        manualDownload: previous.manualDownload === true,
-        fileInfo: previous.fileInfo ? { ...previous.fileInfo } : null,
-        progress: previous.progress,
-        error: previous.error,
-      });
+      this._restorePreviousState(operation.previous, operation.previous.error);
       return;
     }
     if ((operation.kind === OPERATIONS.DOWNLOAD || operation.kind === OPERATIONS.INSTALL) && operation.previous) {
-      const previous = operation.previous;
-      this._setState({
-        status: previous.status,
-        availableVersion: previous.availableVersion,
-        source: previous.source ?? null,
-        manualDownload: previous.manualDownload === true,
-        fileInfo: previous.fileInfo ? { ...previous.fileInfo } : null,
-        progress: previous.progress,
-        error: code,
-      });
+      this._restorePreviousState(operation.previous, code);
       return;
     }
     this._setState({
+      ...NO_GITEE_DISCOVERY,
       status: UPDATE_STATUS.ERROR,
       error: code,
       progress: null,
-      source: null,
-      manualDownload: false,
-      fileInfo: null,
     });
   }
 
@@ -386,11 +370,9 @@ class UpdateService {
       'update-not-available': () => {
         if (this._operation && this._operation.kind === OPERATIONS.CHECK) return;
         this._setState({
+          ...NO_GITEE_DISCOVERY,
           status: UPDATE_STATUS.UP_TO_DATE,
           availableVersion: null,
-          source: null,
-          manualDownload: false,
-          fileInfo: null,
           error: null,
           progress: null,
         });

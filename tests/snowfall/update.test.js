@@ -11,8 +11,8 @@ const { UpdateService, mapUpdateError, normalizeProgress } = require('../../src/
 const { isAutoCheckDue, nextAutoCheckDelay } = require('../../src/snowfall/update/auto-check');
 const { isPortableEnvironment, supportsInAppUpdate } = require('../../src/snowfall/update/platform');
 const {
-  UPDATE_FEED_CONFIG,
   UPDATE_GITEE_BRANCH,
+  UPDATE_GITEE_FEED,
   UPDATE_GITEE_MARKER_BASE_URL,
   UPDATE_SOURCE,
 } = require('../../src/snowfall/update/constants');
@@ -34,6 +34,8 @@ class FakeUpdater extends EventEmitter {
     this.quitCalls = [];
     this.feedCalls = [];
     this.feed = null;
+    this.primaryFeed = null;
+    this.configPathSets = [];
     this.checkImpl = async () => {
       this.emit('update-not-available', { version: '0.2.0' });
       return { isUpdateAvailable: false };
@@ -58,6 +60,11 @@ class FakeUpdater extends EventEmitter {
   setFeedURL(config) {
     this.feedCalls.push(config);
     this.feed = config;
+  }
+
+  set updateConfigPath(value) {
+    this.configPathSets.push(value);
+    if (value === null) this.feed = this.primaryFeed;
   }
 }
 
@@ -105,7 +112,7 @@ function configureGithubOfflineGiteeAvailable(updater) {
     }],
   };
   updater.checkImpl = async () => {
-    if (updater.feed && updater.feed.provider === 'github') {
+    if (updater.feed === updater.primaryFeed) {
       const error = Object.assign(new Error('offline'), { code: 'ERR_NETWORK' });
       updater.emit('error', error);
       throw error;
@@ -196,21 +203,32 @@ test('release links are fixed to Snowfall releases and stable versions only', ()
   }
 });
 
-test('update feed config matches package publish and the Gitee marker branch', () => {
-  const pkg = require('../../package.json');
-  const publish = Array.isArray(pkg.build.publish) ? pkg.build.publish[0] : pkg.build.publish;
-  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].provider, 'github');
-  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].owner, publish.owner);
-  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].repo, publish.repo);
-  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].releaseType, publish.releaseType);
-  assert.equal(publish.owner, 'ShiXiongZhiDao');
-  assert.equal(publish.repo, 'Snowfall');
-  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITEE].provider, 'generic');
-  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITEE].url, UPDATE_GITEE_MARKER_BASE_URL);
+test('Gitee marker feed config uses the mirrored update-feed branch', () => {
+  assert.equal(UPDATE_GITEE_FEED.provider, 'generic');
+  assert.equal(UPDATE_GITEE_FEED.url, UPDATE_GITEE_MARKER_BASE_URL);
   assert.equal(
     UPDATE_GITEE_MARKER_BASE_URL,
     'https://gitee.com/ShiXiongZhiDao/snowfall/raw/update-feed/',
   );
+});
+
+test('primary checks keep the app-update.yml feed configured by the build', async (t) => {
+  const { service, updater, dir } = makeService(t);
+  try {
+    updater.primaryFeed = { provider: 'generic', url: 'https://test.example/feed/' };
+    updater.feed = updater.primaryFeed;
+    updater.checkImpl = async () => {
+      assert.equal(updater.feed, updater.primaryFeed);
+      return { isUpdateAvailable: false };
+    };
+    const state = await service.check({ manual: true });
+    assert.equal(state.status, 'up-to-date');
+    assert.equal(updater.feedCalls.length, 0);
+    assert.equal(updater.feed, updater.primaryFeed);
+  } finally {
+    service.stop();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('release workflow publishes the signed marker after the public release', () => {
@@ -250,7 +268,7 @@ test('manual check moves through available, download, downloaded and install', a
     assert.equal(state.availableVersion, '0.2.1');
     assert.equal(state.source, UPDATE_SOURCE.GITHUB);
     assert.equal(state.manualDownload, false);
-    assert.deepEqual(updater.feedCalls.map((config) => config.provider), ['github']);
+    assert.equal(updater.feedCalls.length, 0);
 
     updater.downloadImpl = async () => {
       updater.emit('download-progress', { percent: 40, transferred: 4000, total: 10000, bytesPerSecond: 512 });
@@ -275,6 +293,8 @@ test('manual check moves through available, download, downloaded and install', a
 test('manual GitHub failure falls back to the Gitee marker for manual download only', async (t) => {
   const { service, updater, dir } = makeService(t);
   try {
+    updater.primaryFeed = { provider: 'generic', url: 'https://test.example/feed/' };
+    updater.feed = updater.primaryFeed;
     configureGithubOfflineGiteeAvailable(updater);
     const state = await service.check({ manual: true });
     assert.equal(state.status, 'available');
@@ -286,8 +306,9 @@ test('manual GitHub failure falls back to the Gitee marker for manual download o
       size: 456789,
       sha512: 'marker-sha512',
     });
-    assert.deepEqual(updater.feedCalls.map((config) => config.provider), ['github', 'generic', 'github']);
-    assert.equal(updater.feed.provider, 'github');
+    assert.deepEqual(updater.feedCalls.map((config) => config.provider), ['generic']);
+    assert.deepEqual(updater.configPathSets, [null]);
+    assert.equal(updater.feed, updater.primaryFeed);
     assert.equal(updater.checkCalls, 2);
 
     const downloadState = await service.download();
@@ -312,7 +333,9 @@ test('automatic GitHub failure also uses the Gitee marker', async (t) => {
     assert.equal(state.manualDownload, true);
     assert.equal(updater.checkCalls, 2);
     assert.equal(preferences.getLastAutoCheckAt(), 60_000);
-    assert.equal(updater.feed.provider, 'github');
+    assert.deepEqual(updater.feedCalls.map((config) => config.provider), ['generic']);
+    assert.deepEqual(updater.configPathSets, [null]);
+    assert.equal(updater.feed, updater.primaryFeed);
   } finally {
     service.stop();
     fs.rmSync(dir, { recursive: true, force: true });
