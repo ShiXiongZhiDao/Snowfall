@@ -11,7 +11,15 @@ const { UpdateService, mapUpdateError, normalizeProgress } = require('../../src/
 const { isAutoCheckDue, nextAutoCheckDelay } = require('../../src/snowfall/update/auto-check');
 const { isPortableEnvironment, supportsInAppUpdate } = require('../../src/snowfall/update/platform');
 const {
+  UPDATE_FEED_CONFIG,
+  UPDATE_GITEE_BRANCH,
+  UPDATE_GITEE_MARKER_BASE_URL,
+  UPDATE_SOURCE,
+} = require('../../src/snowfall/update/constants');
+const {
+  giteeDownloadPageUrl,
   isValidReleaseVersion,
+  releasePageUrlForState,
   releaseTagUrl,
   releasesPageUrl,
 } = require('../../src/snowfall/update/release-url');
@@ -24,6 +32,8 @@ class FakeUpdater extends EventEmitter {
     this.checkCalls = 0;
     this.downloadCalls = 0;
     this.quitCalls = [];
+    this.feedCalls = [];
+    this.feed = null;
     this.checkImpl = async () => {
       this.emit('update-not-available', { version: '0.2.0' });
       return { isUpdateAvailable: false };
@@ -43,6 +53,11 @@ class FakeUpdater extends EventEmitter {
 
   quitAndInstall(options) {
     this.quitCalls.push(options);
+  }
+
+  setFeedURL(config) {
+    this.feedCalls.push(config);
+    this.feed = config;
   }
 }
 
@@ -77,6 +92,29 @@ function makeService(t, options = {}) {
     preferences,
     dir,
     setClock(value) { clock = value; },
+  };
+}
+
+function configureGithubOfflineGiteeAvailable(updater) {
+  const updateInfo = {
+    version: '0.3.0',
+    files: [{
+      url: 'Snowfall-Windows-x64-Setup-v0.3.0.exe',
+      size: 456789,
+      sha512: 'marker-sha512',
+    }],
+  };
+  updater.checkImpl = async () => {
+    if (updater.feed && updater.feed.provider === 'github') {
+      const error = Object.assign(new Error('offline'), { code: 'ERR_NETWORK' });
+      updater.emit('error', error);
+      throw error;
+    }
+    if (updater.feed && updater.feed.provider === 'generic') {
+      updater.emit('update-available', updateInfo);
+      return { isUpdateAvailable: true, updateInfo };
+    }
+    throw new Error('unexpected update provider');
   };
 }
 
@@ -145,10 +183,45 @@ test('auto-check due math enforces one-day throttling', () => {
 test('release links are fixed to Snowfall releases and stable versions only', () => {
   assert.equal(releasesPageUrl(), 'https://github.com/ShiXiongZhiDao/Snowfall/releases/latest');
   assert.equal(releaseTagUrl('0.2.0'), 'https://github.com/ShiXiongZhiDao/Snowfall/releases/tag/v0.2.0');
+  assert.equal(giteeDownloadPageUrl(), 'https://gitee.com/ShiXiongZhiDao/snowfall');
+  assert.equal(releasePageUrlForState({ portable: true }), releasesPageUrl());
+  assert.equal(releasePageUrlForState({ source: UPDATE_SOURCE.GITEE }), giteeDownloadPageUrl());
+  assert.equal(
+    releasePageUrlForState({ source: UPDATE_SOURCE.GITHUB, availableVersion: '0.2.1' }),
+    releaseTagUrl('0.2.1'),
+  );
   for (const version of ['v0.2.0', '0.2', '0.2.0-beta.1', 'https://example.com', '0.2.0/evil', '', null, 2]) {
     assert.equal(isValidReleaseVersion(version), false, String(version));
     assert.equal(releaseTagUrl(version), null);
   }
+});
+
+test('update feed config matches package publish and the Gitee marker branch', () => {
+  const pkg = require('../../package.json');
+  const publish = Array.isArray(pkg.build.publish) ? pkg.build.publish[0] : pkg.build.publish;
+  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].provider, 'github');
+  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].owner, publish.owner);
+  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].repo, publish.repo);
+  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITHUB].releaseType, publish.releaseType);
+  assert.equal(publish.owner, 'ShiXiongZhiDao');
+  assert.equal(publish.repo, 'Snowfall');
+  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITEE].provider, 'generic');
+  assert.equal(UPDATE_FEED_CONFIG[UPDATE_SOURCE.GITEE].url, UPDATE_GITEE_MARKER_BASE_URL);
+  assert.equal(
+    UPDATE_GITEE_MARKER_BASE_URL,
+    'https://gitee.com/ShiXiongZhiDao/snowfall/raw/update-feed/',
+  );
+});
+
+test('release workflow publishes the signed marker after the public release', () => {
+  const releasePath = path.join(__dirname, '..', '..', '.github', 'workflows', 'release.yml');
+  const checksPath = path.join(__dirname, '..', '..', '.github', 'workflows', 'snowfall-checks.yml');
+  const release = fs.readFileSync(releasePath, 'utf8');
+  const checks = fs.readFileSync(checksPath, 'utf8');
+  assert.ok(release.includes(`refs/heads/${UPDATE_GITEE_BRANCH}`));
+  assert.ok(release.includes('dist/latest.yml'));
+  assert.ok(release.indexOf('Publish the verified release') < release.indexOf('Publish the Gitee version marker branch'));
+  assert.match(checks, /branches-ignore:\s*\n\s*- update-feed/);
 });
 
 test('update error mapping and progress normalization are stable', () => {
@@ -175,6 +248,9 @@ test('manual check moves through available, download, downloaded and install', a
     let state = await service.check({ manual: true });
     assert.equal(state.status, 'available');
     assert.equal(state.availableVersion, '0.2.1');
+    assert.equal(state.source, UPDATE_SOURCE.GITHUB);
+    assert.equal(state.manualDownload, false);
+    assert.deepEqual(updater.feedCalls.map((config) => config.provider), ['github']);
 
     updater.downloadImpl = async () => {
       updater.emit('download-progress', { percent: 40, transferred: 4000, total: 10000, bytesPerSecond: 512 });
@@ -190,6 +266,53 @@ test('manual check moves through available, download, downloaded and install', a
     state = service.install();
     assert.equal(state.status, 'installing');
     assert.deepEqual(updater.quitCalls, [{ isSilent: true, isForceRunAfter: true }]);
+  } finally {
+    service.stop();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('manual GitHub failure falls back to the Gitee marker for manual download only', async (t) => {
+  const { service, updater, dir } = makeService(t);
+  try {
+    configureGithubOfflineGiteeAvailable(updater);
+    const state = await service.check({ manual: true });
+    assert.equal(state.status, 'available');
+    assert.equal(state.availableVersion, '0.3.0');
+    assert.equal(state.source, UPDATE_SOURCE.GITEE);
+    assert.equal(state.manualDownload, true);
+    assert.deepEqual(state.fileInfo, {
+      name: 'Snowfall-Windows-x64-Setup-v0.3.0.exe',
+      size: 456789,
+      sha512: 'marker-sha512',
+    });
+    assert.deepEqual(updater.feedCalls.map((config) => config.provider), ['github', 'generic', 'github']);
+    assert.equal(updater.feed.provider, 'github');
+    assert.equal(updater.checkCalls, 2);
+
+    const downloadState = await service.download();
+    assert.equal(downloadState.status, 'available');
+    assert.equal(updater.downloadCalls, 0);
+    const installState = service.install();
+    assert.equal(installState.status, 'available');
+    assert.deepEqual(updater.quitCalls, []);
+  } finally {
+    service.stop();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('automatic GitHub failure also uses the Gitee marker', async (t) => {
+  const { service, updater, preferences, dir } = makeService(t, { nowValue: 60_000 });
+  try {
+    configureGithubOfflineGiteeAvailable(updater);
+    const state = await service.check({ manual: false });
+    assert.equal(state.status, 'available');
+    assert.equal(state.source, UPDATE_SOURCE.GITEE);
+    assert.equal(state.manualDownload, true);
+    assert.equal(updater.checkCalls, 2);
+    assert.equal(preferences.getLastAutoCheckAt(), 60_000);
+    assert.equal(updater.feed.provider, 'github');
   } finally {
     service.stop();
     fs.rmSync(dir, { recursive: true, force: true });

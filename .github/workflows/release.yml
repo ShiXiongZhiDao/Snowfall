@@ -57,3 +57,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release edit "${{ github.ref_name }}" --repo "${{ github.repository }}" --draft=false --latest
+
+      - name: Publish the Gitee version marker branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob="$(git hash-object -w dist/latest.yml)"
+          tree="$(printf '100644 blob %s\tlatest.yml\n' "$blob" | git mktree)"
+          parent_args=()
+          remote_ref="$(git ls-remote --heads origin refs/heads/update-feed)"
+          if [ -n "$remote_ref" ]; then
+            old_commit="${remote_ref%%[[:space:]]*}"
+            git fetch --no-tags origin "$old_commit"
+            parent_args=(-p "$old_commit")
+          fi
+          commit="$(git commit-tree "$tree" "${parent_args[@]}" -m "Publish update marker ${GITHUB_REF_NAME}")"
+          git push origin "$commit:refs/heads/update-feed"

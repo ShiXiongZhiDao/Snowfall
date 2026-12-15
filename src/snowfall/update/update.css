@@ -66,6 +66,32 @@
   transition: width 0.2s var(--ease);
 }
 
+.update-gitee {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.update-gitee p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.update-gitee p + p {
+  margin-top: 4px;
+}
+
+#update-gitee-sha512 {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+  word-break: break-all;
+}
+
 .update-actions {
   display: flex;
   flex-wrap: wrap;

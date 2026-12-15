@@ -2,6 +2,8 @@ name: Snowfall checks
 
 on:
   push:
+    branches-ignore:
+      - update-feed
   pull_request:
   workflow_dispatch:
 

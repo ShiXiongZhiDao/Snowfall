@@ -40,7 +40,8 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 ## Software updates
 
 - In-app updates are Windows x64 installed-build features (NSIS). Portable builds only open the releases page, and macOS does not show an update entry.
-- The only update source is GitHub Releases of `ShiXiongZhiDao/Snowfall`, stable releases only. Do not add Gitee or upstream Frostline feeds.
+- The only canonical update source is GitHub Releases of `ShiXiongZhiDao/Snowfall`, stable releases only. Automatic download and install must use only that source. Gitee is allowed solely as a fallback version-discovery source: when the GitHub check fails, read the signed version marker at `https://gitee.com/ShiXiongZhiDao/snowfall/raw/update-feed/latest.yml`, show the version and installer checksum information, and open the fixed Gitee repository README for manual download. Do not add a Gitee installer feed, parse README links, or use Gitee for automatic download/install.
+- The `update-feed` branch is published by the release workflow from the signed `latest.yml` and mirrors to Gitee. Never point the client at an unsigned marker. The Gitee README is edited on GitHub and mirrored; the app must only open that fixed page.
 - Keep electron-updater's `autoDownload=false`, `autoInstallEvent='manual'`, `allowPrerelease=false`, `allowDowngrade=false` and `crossOriginHeaders=()=>[]`. Downloads and installs require explicit user actions; never add automatic download or install on quit.
 - Update manifests are Ed25519-signed by electron-builder v27. Do not disable manifest signing or bypass verification. There is no Authenticode certificate; never claim otherwise.
 - The update signing key is provided only through the restricted `release` GitHub Environment secret. Never commit, print, log or use it in ordinary CI.

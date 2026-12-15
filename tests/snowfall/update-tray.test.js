@@ -9,8 +9,18 @@ test('tray update items are derived from supported available or downloaded state
   const onClick = () => {};
 
   assert.deepEqual(
-    trayUpdateItem({ supported: true, status: 'available', availableVersion: '0.2.1' }, t, onClick),
+    trayUpdateItem({ supported: true, status: 'available', availableVersion: '0.2.1', source: 'github' }, t, onClick),
     { label: 'update.tray.available:0.2.1', click: onClick },
+  );
+  assert.deepEqual(
+    trayUpdateItem({
+      supported: true,
+      status: 'available',
+      availableVersion: '0.2.1',
+      source: 'gitee',
+      manualDownload: true,
+    }, t, onClick),
+    { label: 'update.tray.giteeAvailable:0.2.1', click: onClick },
   );
   assert.deepEqual(
     trayUpdateItem({ supported: true, status: 'downloaded', availableVersion: '0.2.1' }, t, onClick),
@@ -19,6 +29,8 @@ test('tray update items are derived from supported available or downloaded state
   assert.equal(trayUpdateItem({ supported: true, status: 'downloading', availableVersion: '0.2.1' }, t, onClick), null);
   assert.equal(trayUpdateItem({ supported: false, status: 'available', availableVersion: '0.2.1' }, t, onClick), null);
   assert.equal(trayUpdateItem({ supported: true, status: 'available', availableVersion: null }, t, onClick), null);
-  assert.equal(trayStateKey({ status: 'available', availableVersion: '0.2.1' }), 'available|0.2.1');
+  assert.equal(trayStateKey({ status: 'available', availableVersion: '0.2.1', source: 'github' }), 'available|0.2.1|github');
+  assert.equal(trayStateKey({ status: 'available', availableVersion: '0.2.1', source: 'gitee' }), 'available|0.2.1|gitee');
+  assert.equal(trayStateKey({ status: 'available', availableVersion: '0.2.1' }), 'available|0.2.1|');
   assert.equal(trayStateKey(null), '');
 });

@@ -4,6 +4,8 @@ const {
   AUTO_CHECK_INTERVAL_MS,
   AUTO_CHECK_START_DELAY_MS,
   UPDATE_ERRORS,
+  UPDATE_FEED_CONFIG,
+  UPDATE_SOURCE,
   UPDATE_STATUS,
 } = require('./constants');
 const { isAutoCheckDue, nextAutoCheckDelay } = require('./auto-check');
@@ -23,6 +25,17 @@ function normalizeProgress(info = {}) {
     transferred: numberOrZero(info.transferred),
     total: numberOrZero(info.total),
     bytesPerSecond: numberOrZero(info.bytesPerSecond),
+  };
+}
+
+function markerFileInfo(info) {
+  const files = info && Array.isArray(info.files) ? info.files : [];
+  const file = files[0];
+  if (!file || typeof file.url !== 'string') return null;
+  return {
+    name: file.url,
+    size: Number.isFinite(Number(file.size)) ? Number(file.size) : null,
+    sha512: typeof file.sha512 === 'string' ? file.sha512 : '',
   };
 }
 
@@ -72,6 +85,9 @@ class UpdateService {
         : this._supported ? UPDATE_STATUS.IDLE : UPDATE_STATUS.UNSUPPORTED,
       currentVersion: typeof currentVersion === 'string' ? currentVersion : '',
       availableVersion: null,
+      source: null,
+      manualDownload: false,
+      fileInfo: null,
       progress: null,
       error: null,
       autoCheck: preferences ? preferences.getAutoCheck() : true,
@@ -85,6 +101,7 @@ class UpdateService {
     const state = this._state;
     return {
       ...state,
+      fileInfo: state.fileInfo ? { ...state.fileInfo } : null,
       progress: state.progress ? { ...state.progress } : null,
     };
   }
@@ -112,7 +129,7 @@ class UpdateService {
   }
 
   async download() {
-    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.AVAILABLE) {
+    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.AVAILABLE || this._state.manualDownload === true) {
       return this.getState();
     }
     this._operation = {
@@ -141,7 +158,7 @@ class UpdateService {
   }
 
   install() {
-    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.DOWNLOADED) {
+    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.DOWNLOADED || this._state.manualDownload === true) {
       return this.getState();
     }
     this._operation = {
@@ -178,7 +195,13 @@ class UpdateService {
 
   async _runCheck(manual) {
     const previous = this.getState();
-    this._operation = { kind: OPERATIONS.CHECK, manual, previous, errorHandled: false };
+    this._operation = {
+      kind: OPERATIONS.CHECK,
+      manual,
+      previous,
+      errorHandled: false,
+      source: UPDATE_SOURCE.GITHUB,
+    };
     if (!manual) {
       try {
         this.preferences?.setLastAutoCheckAt(this.now());
@@ -191,28 +214,92 @@ class UpdateService {
       error: null,
       progress: null,
       availableVersion: null,
+      source: null,
+      manualDownload: false,
+      fileInfo: null,
     });
     try {
-      const result = await this.updater.checkForUpdates();
-      if (this._state.status === UPDATE_STATUS.CHECKING) {
-        if (result == null) {
-          this._setState({ status: UPDATE_STATUS.IDLE });
-        } else if (result.isUpdateAvailable) {
-          this._setState({
-            status: UPDATE_STATUS.AVAILABLE,
-            availableVersion: result.updateInfo?.version ?? null,
-          });
-        } else {
-          this._setState({ status: UPDATE_STATUS.UP_TO_DATE, availableVersion: null });
+      try {
+        const result = await this._checkFromSource(UPDATE_SOURCE.GITHUB);
+        this._applyCheckResult(result, UPDATE_SOURCE.GITHUB);
+      } catch (primaryError) {
+        // Gitee is discovery-only: this marker check never downloads or installs.
+        this._log('warn', 'GitHub update check failed; trying Gitee version marker', primaryError);
+        try {
+          const result = await this._checkFromSource(UPDATE_SOURCE.GITEE);
+          this._applyCheckResult(result, UPDATE_SOURCE.GITEE);
+        } catch (fallbackError) {
+          this._log('warn', 'Gitee update marker check failed', fallbackError);
+          this._handleError(fallbackError);
+        } finally {
+          this._restoreGitHubFeed();
         }
       }
-    } catch (error) {
-      this._handleError(error);
     } finally {
       this._operation = null;
       if (!manual) this._scheduleAutoCheck(this.autoCheckIntervalMs);
     }
     return this.getState();
+  }
+
+  async _checkFromSource(source) {
+    this._operation.source = source;
+    this._selectFeed(source);
+    return this.updater.checkForUpdates();
+  }
+
+  _selectFeed(source) {
+    const feed = UPDATE_FEED_CONFIG[source];
+    if (!feed) throw new Error(`Unknown update source: ${source}`);
+    if (typeof this.updater.setFeedURL !== 'function') {
+      throw new Error('Updater does not support source switching');
+    }
+    this.updater.setFeedURL(feed);
+  }
+
+  _restoreGitHubFeed() {
+    try {
+      this._selectFeed(UPDATE_SOURCE.GITHUB);
+    } catch (error) {
+      this._log('warn', 'could not restore GitHub update feed', error);
+    }
+  }
+
+  _applyCheckResult(result, source) {
+    if (result == null) {
+      this._setState({
+        status: UPDATE_STATUS.IDLE,
+        availableVersion: null,
+        source: null,
+        manualDownload: false,
+        fileInfo: null,
+        error: null,
+        progress: null,
+      });
+      return;
+    }
+    if (result.isUpdateAvailable) {
+      const info = result.updateInfo || {};
+      this._setState({
+        status: UPDATE_STATUS.AVAILABLE,
+        availableVersion: typeof info.version === 'string' ? info.version : null,
+        source,
+        manualDownload: source === UPDATE_SOURCE.GITEE,
+        fileInfo: source === UPDATE_SOURCE.GITEE ? markerFileInfo(info) : null,
+        error: null,
+        progress: null,
+      });
+      return;
+    }
+    this._setState({
+      status: UPDATE_STATUS.UP_TO_DATE,
+      availableVersion: null,
+      source: null,
+      manualDownload: false,
+      fileInfo: null,
+      error: null,
+      progress: null,
+    });
   }
 
   _handleError(error) {
@@ -230,6 +317,9 @@ class UpdateService {
       this._setState({
         status: previous.status,
         availableVersion: previous.availableVersion,
+        source: previous.source ?? null,
+        manualDownload: previous.manualDownload === true,
+        fileInfo: previous.fileInfo ? { ...previous.fileInfo } : null,
         progress: previous.progress,
         error: previous.error,
       });
@@ -240,12 +330,22 @@ class UpdateService {
       this._setState({
         status: previous.status,
         availableVersion: previous.availableVersion,
+        source: previous.source ?? null,
+        manualDownload: previous.manualDownload === true,
+        fileInfo: previous.fileInfo ? { ...previous.fileInfo } : null,
         progress: previous.progress,
         error: code,
       });
       return;
     }
-    this._setState({ status: UPDATE_STATUS.ERROR, error: code, progress: null });
+    this._setState({
+      status: UPDATE_STATUS.ERROR,
+      error: code,
+      progress: null,
+      source: null,
+      manualDownload: false,
+      fileInfo: null,
+    });
   }
 
   _setState(patch) {
@@ -275,6 +375,7 @@ class UpdateService {
     if (!this._supported || !this.updater) return;
     this._listeners = {
       'update-available': (info) => {
+        if (this._operation && this._operation.kind === OPERATIONS.CHECK) return;
         this._setState({
           status: UPDATE_STATUS.AVAILABLE,
           availableVersion: info && typeof info.version === 'string' ? info.version : null,
@@ -283,9 +384,13 @@ class UpdateService {
         });
       },
       'update-not-available': () => {
+        if (this._operation && this._operation.kind === OPERATIONS.CHECK) return;
         this._setState({
           status: UPDATE_STATUS.UP_TO_DATE,
           availableVersion: null,
+          source: null,
+          manualDownload: false,
+          fileInfo: null,
           error: null,
           progress: null,
         });
@@ -304,6 +409,7 @@ class UpdateService {
         });
       },
       error: (error) => {
+        if (this._operation && this._operation.kind === OPERATIONS.CHECK) return;
         this._handleError(error);
         if (this._operation && this._operation.kind === OPERATIONS.INSTALL) this._operation = null;
       },

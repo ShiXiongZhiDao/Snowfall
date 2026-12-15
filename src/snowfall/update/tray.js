@@ -3,13 +3,14 @@
 const { UPDATE_STATUS } = require('./constants');
 
 function trayStateKey(state) {
-  return state ? `${state.status}|${state.availableVersion || ''}` : '';
+  return state ? `${state.status}|${state.availableVersion || ''}|${state.source || ''}` : '';
 }
 
 function trayUpdateItem(state, t, onClick) {
   if (!state || state.supported !== true || !state.availableVersion) return null;
   if (state.status === UPDATE_STATUS.AVAILABLE) {
-    return { label: t('update.tray.available', { version: state.availableVersion }), click: onClick };
+    const key = state.manualDownload === true ? 'update.tray.giteeAvailable' : 'update.tray.available';
+    return { label: t(key, { version: state.availableVersion }), click: onClick };
   }
   if (state.status === UPDATE_STATUS.DOWNLOADED) {
     return { label: t('update.tray.ready', { version: state.availableVersion }), click: onClick };

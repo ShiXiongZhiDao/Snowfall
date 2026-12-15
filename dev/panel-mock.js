@@ -64,11 +64,23 @@ window.frost = (() => {
     : 'unsupported';
   const updatePortable = platform === 'win32' && initialUpdateStatus === 'portable';
   const updateSupported = platform === 'win32' && initialUpdateStatus !== 'portable';
+  const initialUpdateSource = params.get('source') === 'gitee' && updateSupported && initialUpdateStatus === 'available'
+    ? 'gitee'
+    : null;
   let updateState = {
     status: platform === 'win32' ? initialUpdateStatus : 'unsupported',
     currentVersion: '0.2.0',
     availableVersion: ['available', 'downloading', 'downloaded', 'installing', 'error'].includes(initialUpdateStatus)
       ? '0.2.1'
+      : null,
+    source: initialUpdateSource,
+    manualDownload: initialUpdateSource === 'gitee',
+    fileInfo: initialUpdateSource === 'gitee'
+      ? {
+        name: 'Snowfall-Windows-x64-Setup-v0.2.1.exe',
+        size: 123350107,
+        sha512: 'demo-sha512-value-for-preview-only',
+      }
       : null,
     progress: initialUpdateStatus === 'downloading'
       ? { percent: 42, transferred: 4200, total: 10000, bytesPerSecond: 1024 }
@@ -81,7 +93,11 @@ window.frost = (() => {
   const updateListeners = [];
   const updateSettingsListeners = [];
   function cloneUpdateState() {
-    return { ...updateState, progress: updateState.progress ? { ...updateState.progress } : null };
+    return {
+      ...updateState,
+      fileInfo: updateState.fileInfo ? { ...updateState.fileInfo } : null,
+      progress: updateState.progress ? { ...updateState.progress } : null,
+    };
   }
   function emitUpdate() {
     for (const cb of updateListeners) cb(cloneUpdateState());
@@ -136,7 +152,7 @@ window.frost = (() => {
       },
       download: async () => {
         await ready;
-        if (updateState.status !== 'available') return cloneUpdateState();
+        if (updateState.status !== 'available' || updateState.manualDownload) return cloneUpdateState();
         updateState = {
           ...updateState,
           status: 'downloading',

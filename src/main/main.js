@@ -15,7 +15,7 @@ const { UpdateService } = require('../snowfall/update/service');
 const { UpdatePreferences } = require('../snowfall/update/preferences');
 const { autoUpdater: updateUpdater, loadError: updateLoadError } = require('../snowfall/update/electron-updater-adapter');
 const { UPDATE_EVENTS, UPDATE_IPC } = require('../snowfall/update/constants');
-const { releaseTagUrl, releasesPageUrl } = require('../snowfall/update/release-url');
+const { releasePageUrlForState } = require('../snowfall/update/release-url');
 const { trayStateKey, trayUpdateItem } = require('../snowfall/update/tray');
 const { isPortableEnvironment } = require('../snowfall/update/platform');
 
@@ -474,7 +474,7 @@ function registerIpc() {
   ipcMain.handle(UPDATE_IPC.SET_AUTO_CHECK, (_e, enabled) => updateService.setAutoCheck(enabled));
   ipcMain.handle(UPDATE_IPC.OPEN_RELEASE_PAGE, async () => {
     const updateState = updateService.getState();
-    const url = updateState.portable ? releasesPageUrl() : releaseTagUrl(updateState.availableVersion);
+    const url = releasePageUrlForState(updateState);
     if (!url) throw new Error('No update release page is available');
     await shell.openExternal(url);
   });

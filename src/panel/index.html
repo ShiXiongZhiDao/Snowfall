@@ -152,10 +152,16 @@
         <p class="update-status" id="update-status" data-i18n-dynamic role="status" aria-live="polite"></p>
         <p class="update-error" id="update-error" role="alert" hidden></p>
         <progress class="update-progress" id="update-progress" max="100" value="0" hidden></progress>
+        <div class="update-gitee" id="update-gitee" hidden>
+          <p id="update-gitee-file"></p>
+          <p id="update-gitee-size"></p>
+          <p id="update-gitee-sha512"></p>
+        </div>
         <div class="update-actions">
           <button type="button" class="update-button" id="update-check" data-i18n="update.check" hidden>Check for updates</button>
           <button type="button" class="update-button" id="update-download" data-i18n="update.download" hidden>Download update</button>
           <button type="button" class="update-button" id="update-install" data-i18n="update.install" hidden>Restart and install</button>
+          <button type="button" class="update-button" id="update-gitee-download" data-i18n="update.gitee.download" hidden>Open Gitee download page</button>
           <button type="button" class="update-button" id="update-release-notes" data-i18n="update.releaseNotes" hidden>View release notes</button>
           <button type="button" class="update-button" id="update-open-releases" data-i18n="update.openReleases" hidden>Open releases page</button>
         </div>

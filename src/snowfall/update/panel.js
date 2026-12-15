@@ -18,12 +18,22 @@ if (update) {
     const checkButton = document.querySelector('#update-check');
     const downloadButton = document.querySelector('#update-download');
     const installButton = document.querySelector('#update-install');
+    const giteeButton = document.querySelector('#update-gitee-download');
+    const giteeInfo = document.querySelector('#update-gitee');
+    const giteeFile = document.querySelector('#update-gitee-file');
+    const giteeSize = document.querySelector('#update-gitee-size');
+    const giteeSha512 = document.querySelector('#update-gitee-sha512');
     const releaseButton = document.querySelector('#update-release-notes');
     const releasesButton = document.querySelector('#update-open-releases');
 
     let state = null;
     let localError = null;
     let pendingOpenSettings = false;
+
+    function formatSize(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return '—';
+      return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+    }
 
     function errorMessage(code) {
       switch (code) {
@@ -41,7 +51,9 @@ if (update) {
         case 'idle': return t('update.status.idle');
         case 'checking': return t('update.status.checking');
         case 'up-to-date': return t('update.status.upToDate');
-        case 'available': return t('update.status.available', { version: current.availableVersion || '' });
+        case 'available': return current.manualDownload === true
+          ? t('update.status.giteeAvailable', { version: current.availableVersion || '' })
+          : t('update.status.available', { version: current.availableVersion || '' });
         case 'downloading': return t('update.status.downloading', {
           percent: Math.round(Number(current.progress && current.progress.percent) || 0),
         });
@@ -81,11 +93,21 @@ if (update) {
       progressEl.hidden = !downloading;
       progressEl.value = percent;
 
+      const manual = state.manualDownload === true;
       checkButton.hidden = !CHECK_STATUSES.has(state.status);
-      downloadButton.hidden = state.status !== 'available';
-      installButton.hidden = state.status !== 'downloaded';
-      releaseButton.hidden = !RELEASE_STATUSES.has(state.status) || !state.availableVersion;
+      downloadButton.hidden = state.status !== 'available' || manual;
+      installButton.hidden = state.status !== 'downloaded' || manual;
+      giteeButton.hidden = !manual || state.status !== 'available';
+      releaseButton.hidden = !RELEASE_STATUSES.has(state.status) || !state.availableVersion || manual;
       releasesButton.hidden = state.status !== 'portable';
+
+      const showGiteeInfo = manual && state.status === 'available' && !!state.fileInfo;
+      giteeInfo.hidden = !showGiteeInfo;
+      if (showGiteeInfo) {
+        giteeFile.textContent = t('update.gitee.file', { file: state.fileInfo.name || '' });
+        giteeSize.textContent = t('update.gitee.size', { size: formatSize(state.fileInfo.size) });
+        giteeSha512.textContent = t('update.gitee.sha512', { sha512: state.fileInfo.sha512 || '' });
+      }
 
       if (pendingOpenSettings) {
         pendingOpenSettings = false;
@@ -119,6 +141,9 @@ if (update) {
     checkButton.addEventListener('click', () => runOperation(() => update.check(), 'check'));
     downloadButton.addEventListener('click', () => runOperation(() => update.download(), 'download'));
     installButton.addEventListener('click', () => runOperation(() => update.install(), 'install'));
+    giteeButton.addEventListener('click', () => {
+      update.openReleasePage().catch(() => {});
+    });
     releaseButton.addEventListener('click', () => {
       update.openReleasePage().catch(() => {});
     });

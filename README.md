@@ -95,7 +95,10 @@ on Windows) so the snow knows where to land. It doesn't read window contents, do
 Accessibility permission and doesn't send telemetry. The Windows installed build checks GitHub Releases for
 updates on startup, at most once every 24 hours; automatic checks can be turned off in Settings. Updates are
 downloaded only after you confirm, and installed only after a separate confirmation. Portable builds don't check
-automatically and only open the releases page. Snowfall's About tab is an explicit network exception: opening it
+automatically and only open the releases page. If the GitHub check fails, Snowfall may request a signed version
+marker from its public Gitee mirror. When that marker reports a newer version, Snowfall shows the version and
+installer SHA-512 and opens the Gitee repository for a manual download; it never downloads or installs anything
+from Gitee. Snowfall's About tab is an explicit network exception: opening it
 loads the WeChat Official Account banner from GitHub/Gitee, and expanding the payment QR section loads the payment
 QR images from the same public repository. No other Snowfall feature uses the network.
 
