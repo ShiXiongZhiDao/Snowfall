@@ -1,9 +1,12 @@
 'use strict';
 
+const path = require('node:path');
 const {
   AUTO_CHECK_INTERVAL_MS,
   AUTO_CHECK_START_DELAY_MS,
   UPDATE_ERRORS,
+  UPDATE_GITEE_FEED,
+  UPDATE_SOURCE,
   UPDATE_STATUS,
 } = require('./constants');
 const { isAutoCheckDue, nextAutoCheckDelay } = require('./auto-check');
@@ -15,6 +18,11 @@ const OPERATIONS = Object.freeze({
   INSTALL: 'install',
 });
 
+const NO_GITEE_DISCOVERY = Object.freeze({
+  source: null,
+  fileInfo: null,
+});
+
 function normalizeProgress(info = {}) {
   const percent = Number(info.percent);
   const numberOrZero = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
@@ -23,6 +31,17 @@ function normalizeProgress(info = {}) {
     transferred: numberOrZero(info.transferred),
     total: numberOrZero(info.total),
     bytesPerSecond: numberOrZero(info.bytesPerSecond),
+  };
+}
+
+function markerFileInfo(info) {
+  const files = info && Array.isArray(info.files) ? info.files : [];
+  const file = files[0];
+  if (!file || typeof file.url !== 'string') return null;
+  return {
+    name: path.basename(file.url),
+    size: Number.isFinite(Number(file.size)) ? Number(file.size) : null,
+    sha512: typeof file.sha512 === 'string' ? file.sha512 : '',
   };
 }
 
@@ -72,6 +91,8 @@ class UpdateService {
         : this._supported ? UPDATE_STATUS.IDLE : UPDATE_STATUS.UNSUPPORTED,
       currentVersion: typeof currentVersion === 'string' ? currentVersion : '',
       availableVersion: null,
+      source: null,
+      fileInfo: null,
       progress: null,
       error: null,
       autoCheck: preferences ? preferences.getAutoCheck() : true,
@@ -85,6 +106,8 @@ class UpdateService {
     const state = this._state;
     return {
       ...state,
+      manualDownload: state.source === UPDATE_SOURCE.GITEE,
+      fileInfo: state.fileInfo ? { ...state.fileInfo } : null,
       progress: state.progress ? { ...state.progress } : null,
     };
   }
@@ -112,7 +135,7 @@ class UpdateService {
   }
 
   async download() {
-    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.AVAILABLE) {
+    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.AVAILABLE || this._state.source === UPDATE_SOURCE.GITEE) {
       return this.getState();
     }
     this._operation = {
@@ -141,7 +164,7 @@ class UpdateService {
   }
 
   install() {
-    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.DOWNLOADED) {
+    if (!this._supported || this._operation || this._state.status !== UPDATE_STATUS.DOWNLOADED || this._state.source === UPDATE_SOURCE.GITEE) {
       return this.getState();
     }
     this._operation = {
@@ -178,7 +201,12 @@ class UpdateService {
 
   async _runCheck(manual) {
     const previous = this.getState();
-    this._operation = { kind: OPERATIONS.CHECK, manual, previous, errorHandled: false };
+    this._operation = {
+      kind: OPERATIONS.CHECK,
+      manual,
+      previous,
+      errorHandled: false,
+    };
     if (!manual) {
       try {
         this.preferences?.setLastAutoCheckAt(this.now());
@@ -187,32 +215,95 @@ class UpdateService {
       }
     }
     this._setState({
+      ...NO_GITEE_DISCOVERY,
       status: UPDATE_STATUS.CHECKING,
       error: null,
       progress: null,
       availableVersion: null,
     });
     try {
-      const result = await this.updater.checkForUpdates();
-      if (this._state.status === UPDATE_STATUS.CHECKING) {
-        if (result == null) {
-          this._setState({ status: UPDATE_STATUS.IDLE });
-        } else if (result.isUpdateAvailable) {
-          this._setState({
-            status: UPDATE_STATUS.AVAILABLE,
-            availableVersion: result.updateInfo?.version ?? null,
-          });
-        } else {
-          this._setState({ status: UPDATE_STATUS.UP_TO_DATE, availableVersion: null });
+      try {
+        const result = await this.updater.checkForUpdates();
+        this._applyCheckResult(result, UPDATE_SOURCE.GITHUB);
+      } catch (primaryError) {
+        // Gitee is discovery-only: this marker check never downloads or installs.
+        this._log('warn', 'GitHub update check failed; trying Gitee version marker', primaryError);
+        try {
+          const result = await this._checkGiteeMarker();
+          this._applyCheckResult(result, UPDATE_SOURCE.GITEE);
+        } catch (fallbackError) {
+          this._log('warn', 'Gitee update marker check failed', fallbackError);
+          this._handleError(fallbackError);
+        } finally {
+          this._restorePrimaryFeed();
         }
       }
-    } catch (error) {
-      this._handleError(error);
     } finally {
       this._operation = null;
       if (!manual) this._scheduleAutoCheck(this.autoCheckIntervalMs);
     }
     return this.getState();
+  }
+
+  async _checkGiteeMarker() {
+    if (typeof this.updater.setFeedURL !== 'function') {
+      throw new Error('Updater does not support Gitee marker feed');
+    }
+    this.updater.setFeedURL(UPDATE_GITEE_FEED);
+    return this.updater.checkForUpdates();
+  }
+
+  _restorePrimaryFeed() {
+    try {
+      // The primary feed comes from app-update.yml (or dev-app-update.yml).
+      // Clearing the runtime override reloads that configured feed.
+      this.updater.updateConfigPath = null;
+    } catch (error) {
+      this._log('warn', 'could not restore primary update feed', error);
+    }
+  }
+
+  _applyCheckResult(result, source) {
+    if (result == null) {
+      this._setState({
+        ...NO_GITEE_DISCOVERY,
+        status: UPDATE_STATUS.IDLE,
+        availableVersion: null,
+        error: null,
+        progress: null,
+      });
+      return;
+    }
+    if (result.isUpdateAvailable) {
+      const info = result.updateInfo || {};
+      this._setState({
+        status: UPDATE_STATUS.AVAILABLE,
+        availableVersion: typeof info.version === 'string' ? info.version : null,
+        source,
+        fileInfo: source === UPDATE_SOURCE.GITEE ? markerFileInfo(info) : null,
+        error: null,
+        progress: null,
+      });
+      return;
+    }
+    this._setState({
+      ...NO_GITEE_DISCOVERY,
+      status: UPDATE_STATUS.UP_TO_DATE,
+      availableVersion: null,
+      error: null,
+      progress: null,
+    });
+  }
+
+  _restorePreviousState(previous, error) {
+    this._setState({
+      status: previous.status,
+      availableVersion: previous.availableVersion,
+      source: previous.source ?? null,
+      fileInfo: previous.fileInfo ? { ...previous.fileInfo } : null,
+      progress: previous.progress,
+      error,
+    });
   }
 
   _handleError(error) {
@@ -226,26 +317,19 @@ class UpdateService {
     const code = mapUpdateError(error, operation.kind);
     this._log('warn', `update ${operation.kind} failed`, error);
     if (!operation.manual && operation.kind === OPERATIONS.CHECK && operation.previous) {
-      const previous = operation.previous;
-      this._setState({
-        status: previous.status,
-        availableVersion: previous.availableVersion,
-        progress: previous.progress,
-        error: previous.error,
-      });
+      this._restorePreviousState(operation.previous, operation.previous.error);
       return;
     }
     if ((operation.kind === OPERATIONS.DOWNLOAD || operation.kind === OPERATIONS.INSTALL) && operation.previous) {
-      const previous = operation.previous;
-      this._setState({
-        status: previous.status,
-        availableVersion: previous.availableVersion,
-        progress: previous.progress,
-        error: code,
-      });
+      this._restorePreviousState(operation.previous, code);
       return;
     }
-    this._setState({ status: UPDATE_STATUS.ERROR, error: code, progress: null });
+    this._setState({
+      ...NO_GITEE_DISCOVERY,
+      status: UPDATE_STATUS.ERROR,
+      error: code,
+      progress: null,
+    });
   }
 
   _setState(patch) {
@@ -275,6 +359,7 @@ class UpdateService {
     if (!this._supported || !this.updater) return;
     this._listeners = {
       'update-available': (info) => {
+        if (this._operation && this._operation.kind === OPERATIONS.CHECK) return;
         this._setState({
           status: UPDATE_STATUS.AVAILABLE,
           availableVersion: info && typeof info.version === 'string' ? info.version : null,
@@ -283,7 +368,9 @@ class UpdateService {
         });
       },
       'update-not-available': () => {
+        if (this._operation && this._operation.kind === OPERATIONS.CHECK) return;
         this._setState({
+          ...NO_GITEE_DISCOVERY,
           status: UPDATE_STATUS.UP_TO_DATE,
           availableVersion: null,
           error: null,
@@ -304,6 +391,7 @@ class UpdateService {
         });
       },
       error: (error) => {
+        if (this._operation && this._operation.kind === OPERATIONS.CHECK) return;
         this._handleError(error);
         if (this._operation && this._operation.kind === OPERATIONS.INSTALL) this._operation = null;
       },

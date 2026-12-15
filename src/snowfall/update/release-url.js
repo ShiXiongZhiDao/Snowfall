@@ -1,6 +1,10 @@
 'use strict';
 
-const { UPDATE_RELEASES_BASE_URL } = require('./constants');
+const {
+  UPDATE_GITEE_PAGE_URL,
+  UPDATE_RELEASES_BASE_URL,
+  UPDATE_SOURCE,
+} = require('./constants');
 const STABLE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function isValidReleaseVersion(version) {
@@ -16,4 +20,21 @@ function releasesPageUrl() {
   return `${UPDATE_RELEASES_BASE_URL}/latest`;
 }
 
-module.exports = { isValidReleaseVersion, releaseTagUrl, releasesPageUrl };
+function giteeDownloadPageUrl() {
+  return UPDATE_GITEE_PAGE_URL;
+}
+
+function releasePageUrlForState(state) {
+  if (!state) return null;
+  if (state.portable) return releasesPageUrl();
+  if (state.source === UPDATE_SOURCE.GITEE) return giteeDownloadPageUrl();
+  return releaseTagUrl(state.availableVersion);
+}
+
+module.exports = {
+  giteeDownloadPageUrl,
+  isValidReleaseVersion,
+  releasePageUrlForState,
+  releaseTagUrl,
+  releasesPageUrl,
+};

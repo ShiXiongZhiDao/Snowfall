@@ -207,6 +207,12 @@
     "check": "Check for updates",
     "download": "Download update",
     "install": "Restart and install",
+    "gitee": {
+      "download": "Open Gitee download page",
+      "file": "Installer: {file}",
+      "size": "Size: {size}",
+      "sha512": "SHA-512: {sha512}"
+    },
     "releaseNotes": "View release notes",
     "openReleases": "Open releases page",
     "portable": "Portable builds don't update themselves. Download the latest version from GitHub.",
@@ -215,6 +221,7 @@
       "checking": "Checking for updates…",
       "upToDate": "You're up to date.",
       "available": "Version {version} is available.",
+      "giteeAvailable": "Version {version} is available. Download it manually from Gitee.",
       "downloading": "Downloading update… {percent}%",
       "downloaded": "Version {version} is ready to install.",
       "installing": "Installing update and restarting…"
@@ -228,6 +235,7 @@
     },
     "tray": {
       "available": "Update available: v{version}",
+      "giteeAvailable": "Update available (manual download): v{version}",
       "ready": "Update ready: v{version}"
     }
   }
