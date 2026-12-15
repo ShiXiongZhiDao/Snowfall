@@ -1,10 +1,10 @@
-version: 0.2.2
+version: 0.2.3
 files:
-  - url: Snowfall-Windows-x64-Setup-v0.2.2.exe
-    sha512: sXoTRHTp3SA7p54SXb3u3hzIEMu53j/NyxpfgoZk8o2jlQ8dE62+zbZKH0KfB/nSG4TZ4ZO9h0GrpkymJu21MQ==
-    size: 123351475
-releaseDate: '2026-12-15T05:45:26.104Z'
-signature: 8O/vDruIRnhMRXBhhHNW+qQG5qC3wI76gYUazMQd/opk0/g5qEnBxEe3MNwopVbEeywcanBlkDix1hhLSIeCDQ==
+  - url: Snowfall-Windows-x64-Setup-v0.2.3.exe
+    sha512: 9CuRfRnwpHBWnj7WUhetOsC3PGIH2XeBIysWnjuolynB6heWQvVLhexVyl68LdvzV+0VfsQwbLAznEUgyVOFHA==
+    size: 122954082
+releaseDate: '2026-12-15T17:08:26.659Z'
+signature: 8akgbVCby0Fwk+A5sGRsKRXB/VUii+4y3MuL4GrKBMiAfbLaGM8h+xx1vFTupebWZyiJ1QMbppBYzoraP4DfCw==
 signatures:
   - keyId: 6e067ec4d753573f4cd263c0b578d1fecf0bd1b3bde41b75f00b8819aed8be1a
-    signature: 8O/vDruIRnhMRXBhhHNW+qQG5qC3wI76gYUazMQd/opk0/g5qEnBxEe3MNwopVbEeywcanBlkDix1hhLSIeCDQ==
+    signature: 8akgbVCby0Fwk+A5sGRsKRXB/VUii+4y3MuL4GrKBMiAfbLaGM8h+xx1vFTupebWZyiJ1QMbppBYzoraP4DfCw==
