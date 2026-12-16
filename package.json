@@ -1,7 +1,7 @@
 {
   "name": "snowfall",
   "productName": "Snowfall",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Snow piles up on your windows. A little red plow comes to clear it.",
   "main": "src/main/main.js",
   "author": {
