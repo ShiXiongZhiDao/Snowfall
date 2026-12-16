@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="./panel.css">
 <link rel="stylesheet" href="../snowfall/about/about.css">
 <link rel="stylesheet" href="../snowfall/update/update.css">
+<link rel="stylesheet" href="../snowfall/festive/festive.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -44,6 +45,10 @@
     <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.2h.01"/></g></symbol>
+    <symbol id="i-snowball" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.5" r="4.2"/><circle cx="12" cy="16.2" r="5.4"/><path d="M8.6 8.4l-1.4-1.4M15.4 8.4l1.4-1.4"/></g></symbol>
+    <symbol id="i-garland" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6c3 6 6 8 9 8s6-2 9-8"/><circle cx="7" cy="10.4" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="17" cy="10.4" r="1.3"/></g></symbol>
+    <symbol id="i-santa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5c-1.8 2-1.6 4.4.2 5.4M17.5 12.5c1.8 2 1.6 4.4-.2 5.4"/><path d="M8 20c0-4.2 1.8-7 4-7s4 2.8 4 7"/><path d="M9.4 9.4a2.8 2.8 0 1 0 5.2-1.6 2.8 2.8 0 0 0-5.2 1.6Z"/><path d="M8.6 8.6c1.6-1 3.6-1.6 5.6-1.6"/></g></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l3.2 4.4h-2L16.4 12h-2.2l3 4.4H6.8l3-4.4H7.6l3.2-4.6h-2Z"/><path d="M12 16.4v3.2M9 19.6h6"/></g></symbol>
   </defs>
 </svg>
 
@@ -74,6 +79,7 @@
   <nav class="tabs" id="tabs">
     <button data-tab="snow" class="on"><svg><use href="#i-cloud"/></svg><span data-i18n="panel.tabs.weather">Weather</span></button>
     <button data-tab="folders"><svg><use href="#i-folder"/></svg><span data-i18n="panel.tabs.folders">Folders</span></button>
+    <button data-tab="christmas"><svg><use href="#i-snowball"/></svg><span data-i18n="panel.tabs.christmas">Christmas</span></button>
     <button data-tab="settings"><svg><use href="#i-gear"/></svg><span data-i18n="panel.tabs.settings">Settings</span></button>
     <button data-tab="about"><svg><use href="#i-info"/></svg><span data-i18n="panel.tabs.about">About</span></button>
     <i class="ink" id="ink"></i>
@@ -131,6 +137,69 @@
       </div>
       <div class="list-head"><span data-i18n="folders.decoratedHeader">Decorated</span><button class="link" id="restore-all" data-i18n="folders.restoreAll">Restore all</button></div>
       <ul class="list" id="folder-list"></ul>
+    </section>
+
+    <!-- ============================================================ CHRISTMAS -->
+    <section class="view" data-view="christmas">
+      <div class="card festive-switch-card">
+        <label class="toggle festive-switch">
+          <span><b data-i18n="festive.toggle">Christmas mode</b><small data-i18n="festive.toggleHint">Off until you switch it on</small></span>
+          <input type="checkbox" id="festive-enabled"><i></i>
+        </label>
+      </div>
+      <div class="tiles festive-tiles">
+        <button class="tile" data-festive="makeSnowball"><span class="ic snow"><svg><use href="#i-snowball"/></svg></span><b data-i18n="festive.hero.makeSnowballTitle">Make a snowball</b><small data-i18n="festive.hero.makeSnowballSubtitle">Scooped from a real drift</small></button>
+        <button class="tile" data-festive="placeGarland"><span class="ic garland"><svg><use href="#i-garland"/></svg></span><b data-i18n="festive.hero.garlandTitle">Hang a garland</b><small data-i18n="festive.hero.garlandSubtitle">Click the windows</small></button>
+        <button class="tile" data-festive="placeTree"><span class="ic tree"><svg><use href="#i-tree"/></svg></span><b data-i18n="festive.hero.treeTitle">Place a tree</b><small data-i18n="festive.hero.treeSubtitle">One click to plant it</small></button>
+      </div>
+      <button class="tile festive-santa" data-festive="sendSanta">
+        <span class="ic santa"><svg><use href="#i-santa"/></svg></span>
+        <span class="hero-text"><b data-i18n="festive.hero.santaTitle">Send Santa</b><small id="festive-santa-sub" data-i18n="festive.hero.santaSubtitle">One flight per screen</small></span>
+      </button>
+      <div class="card">
+        <div class="lbl"><span data-i18n="festive.labels.colorsTitle">Garland colours</span><em data-i18n="festive.labels.colorsHint">Each garland keeps its colours</em></div>
+        <div class="seg festive-presets" id="festive-presets"></div>
+        <div class="row festive-custom-row">
+          <div class="lbl"><span data-i18n="festive.labels.custom">Custom colour</span><em data-i18n="festive.labels.customHint">Used by the Custom preset</em></div>
+          <span class="festive-color-field">
+            <input type="color" id="festive-custom-color" value="#ffd9a3" aria-label="Custom garland colour" data-i18n-aria-label="festive.labels.custom">
+            <span class="festive-swatches" id="festive-swatches"></span>
+          </span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl"><span data-i18n="festive.labels.sizeTitle">Bulb size</span><em data-i18n="festive.labels.sizeHint">Applies to every garland</em></div>
+        <div class="seg festive-sizes" id="festive-sizes"></div>
+        <label class="toggle festive-twinkle">
+          <span><b data-i18n="festive.labels.twinkle">Twinkle</b><small data-i18n="festive.labels.twinkleHint">Bulbs blink in their own rhythm</small></span>
+          <input type="checkbox" id="festive-twinkle"><i></i>
+        </label>
+      </div>
+      <div class="card">
+        <div class="lbl solo"><span data-i18n="festive.labels.status">On this screen</span><em id="festive-state-label" data-i18n-dynamic></em></div>
+        <div class="festive-counts" id="festive-counts">
+          <span class="chip"><span class="k" data-i18n="festive.chips.snowballs">Snowballs</span><span class="v" id="fc-snowballs" data-i18n-dynamic>0</span></span>
+          <span class="chip"><span class="k" data-i18n="festive.chips.snowmen">Snowmen</span><span class="v" id="fc-snowmen" data-i18n-dynamic>0</span></span>
+          <span class="chip"><span class="k" data-i18n="festive.chips.garlands">Garlands</span><span class="v" id="fc-garlands" data-i18n-dynamic>0</span></span>
+          <span class="chip"><span class="k" data-i18n="festive.chips.trees">Trees</span><span class="v" id="fc-trees" data-i18n-dynamic>0</span></span>
+          <span class="chip"><span class="k" data-i18n="festive.chips.gifts">Gifts</span><span class="v" id="fc-gifts" data-i18n-dynamic>0</span></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl solo"><span data-i18n="festive.labels.tips">How to play</span></div>
+        <ul class="festive-tips">
+          <li data-i18n="festive.tips.roll">Roll a snowball</li>
+          <li data-i18n="festive.tips.stack">Three make a snowman</li>
+          <li data-i18n="festive.tips.throw">Throw or drop</li>
+          <li data-i18n="festive.tips.garland">Place anchors</li>
+          <li data-i18n="festive.tips.tree">Drag a tree to move it, scroll while hovering to resize</li>
+          <li data-i18n="festive.tips.gift">Click a gift</li>
+        </ul>
+      </div>
+      <button class="tile festive-clear" data-festive="clearDecorations">
+        <span class="ic clear"><svg><use href="#i-sparkle"/></svg></span>
+        <span class="hero-text"><b data-i18n="festive.clear.title">Clear decorations</b><small data-i18n="festive.clear.subtitle">Removes snowballs, snowmen and garlands</small></span>
+      </button>
     </section>
 
     <!-- ============================================================ SETTINGS -->
@@ -232,5 +301,6 @@
 <script type="module" src="./panel.js"></script>
 <script type="module" src="../snowfall/about/panel.js"></script>
 <script type="module" src="../snowfall/update/panel.js"></script>
+<script type="module" src="../snowfall/festive/panel.js"></script>
 </body>
 </html>

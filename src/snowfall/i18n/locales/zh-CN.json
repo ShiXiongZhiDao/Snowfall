@@ -48,6 +48,7 @@
     "tabs": {
       "weather": "天气",
       "folders": "文件夹",
+      "christmas": "圣诞",
       "settings": "设置",
       "about": "关于"
     },
@@ -184,7 +185,115 @@
     "clear": "立即清除积雪",
     "wake": "恢复降雪",
     "snooze15": "15 分钟",
-    "snowEnabled": "启用降雪"
+    "snowEnabled": "启用降雪",
+    "christmasMode": "圣诞模式",
+    "sendSanta": "派出圣诞老人"
+  },
+  "festive": {
+    "title": "圣诞模式",
+    "subtitle": "雪球、灯串，还有一趟雪橇",
+    "toggle": "圣诞模式",
+    "toggleHint": "默认关闭，开启后降雪照旧",
+    "hero": {
+      "makeSnowballTitle": "制作雪球",
+      "makeSnowballSubtitle": "从真实积雪里取雪",
+      "garlandTitle": "挂灯串",
+      "garlandSubtitle": "点到窗口上，逐点连线",
+      "treeTitle": "摆放圣诞树",
+      "treeSubtitle": "单击一处放下，随锚点站立",
+      "santaTitle": "派出圣诞老人",
+      "santaSubtitle": "每屏同时一趟"
+    },
+    "labels": {
+      "colorsTitle": "灯串配色",
+      "colorsHint": "每条灯串保留创建时选的颜色",
+      "presets": "预设配色",
+      "custom": "自定义颜色",
+      "customHint": "“自定义”预设使用这个颜色",
+      "sizeTitle": "灯泡大小",
+      "sizeHint": "对所有灯串生效",
+      "twinkle": "闪动",
+      "twinkleHint": "每个灯泡按自己的节奏明灭",
+      "tips": "怎么玩",
+      "status": "本屏现状",
+      "clearDecorations": "清除装饰"
+    },
+    "preset": {
+      "warm": "暖白",
+      "colourful": "彩色",
+      "redgold": "红金",
+      "iceblue": "冰蓝",
+      "custom": "自定义"
+    },
+    "size": {
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "huge": "特大"
+    },
+    "tips": {
+      "roll": "在雪堆上按住拖动就能滚出雪球，滚过积雪会变大",
+      "stack": "三个对齐且稳定的雪球会自动组成雪人",
+      "throw": "快速松手是抛，高速撞击会散回积雪",
+      "garland": "先放第一个锚点，Ctrl+单击继续加点，最后单击结束",
+      "tree": "拖动圣诞树可以移位，鼠标停在树上滚动滚轮可以缩放",
+      "gift": "点击落地的礼物可以拆开"
+    },
+    "status": {
+      "snowballs": "雪球 {count} 个",
+      "snowmen": "雪人 {count} 个",
+      "garlands": "灯串 {count} 条",
+      "trees": "圣诞树 {count} 棵",
+      "gifts": "礼物 {count} 个",
+      "santaFlying": "圣诞老人正在飞行",
+      "paused": "降雪已暂停——装饰暂时隐藏",
+      "off": "圣诞模式已关闭"
+    },
+    "chips": {
+      "snowballs": "雪球",
+      "snowmen": "雪人",
+      "garlands": "灯串",
+      "trees": "圣诞树",
+      "gifts": "礼物"
+    },
+    "limits": {
+      "snowball": "这一屏的雪球已经满了",
+      "garland": "这一屏的灯串已经满了",
+      "tree": "这一屏的圣诞树已经满了",
+      "gift": "这一屏放不下更多礼物了",
+      "santa": "这一屏的圣诞老人正在飞行",
+      "noSnow": "这里的积雪还不够取雪"
+    },
+    "clear": {
+      "title": "清除装饰",
+      "subtitle": "同时移除雪球、雪人、灯串和圣诞树",
+      "done": "装饰已清除"
+    },
+    "placement": {
+      "hint": "第 {count} 个锚点（至少 {minimum} 个）：Ctrl+单击继续，单击结束",
+      "treeHint": "单击一处放下圣诞树",
+      "remaining": "还剩 {seconds} 秒",
+      "cancel": "取消",
+      "started": "选择灯串挂在哪里",
+      "finished": "灯串挂好了",
+      "tooFew": "灯串至少需要两个锚点"
+    },
+    "notice": {
+      "modeOff": "圣诞模式已关闭",
+      "snowPaused": "降雪正在暂停",
+      "santaInFlight": "圣诞老人已经出发了",
+      "snowballLimit": "这一屏的雪球已经够了",
+      "snowmanLimit": "这一屏的雪人已经够了",
+      "garlandLimit": "这一屏的灯串已经够了",
+      "treeLimit": "这一屏的圣诞树已经够了",
+      "giftLimit": "这一屏的礼物已经够了",
+      "anchorLimit": "这条灯串的锚点已经放满了",
+      "noDisplay": "当前没有可用的显示器来放装饰",
+      "noSnow": "这里的积雪还不够",
+      "tooFewAnchors": "灯串至少需要两个锚点",
+      "alreadyPlacing": "正在放置另一条灯串",
+      "sessionTimeout": "挂灯串超时了"
+    }
   },
   "dialog": {
     "chooseFolders": "选择要装饰的文件夹",

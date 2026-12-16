@@ -17,6 +17,9 @@ const { autoUpdater: updateUpdater, loadError: updateLoadError } = require('../s
 const { UPDATE_EVENTS, UPDATE_IPC, UPDATE_STATUS } = require('../snowfall/update/constants');
 const { releaseTagUrl, releasesPageUrl } = require('../snowfall/update/release-url');
 const { isPortableEnvironment } = require('../snowfall/update/platform');
+// snowfall: Christmas mode lives in src/snowfall/festive; main owns its capture
+// lease, placement session and preferences.
+const { FestiveController, FestivePreferences } = require('../snowfall/festive/main-controller');
 
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -36,6 +39,7 @@ if (isMac && app.dock) app.dock.hide();
 
 let settings, state, folders, localeManager;
 let updateService = null;
+let festiveController = null;
 let updateTrayKey = '';
 let tray = null;
 let panel = null;
@@ -80,7 +84,27 @@ function pushStateToPanel() {
     settings: settings.all(),
     runtime: runtimeState(),
     language: localeManager.state(),
+    // snowfall: the Christmas tab renders from this snapshot.
+    festive: festiveState(),
   });
+}
+
+function festiveState() {
+  if (!festiveController) {
+    return {
+      enabled: false, paused: true, colors: [], garlandPreset: 'warm',
+      garlandCustomColor: '#ffd9a3', garlandSize: 'medium', garlandTwinkle: true,
+      placement: null, status: null,
+    };
+  }
+  return festiveController.state();
+}
+
+// snowfall: the Christmas tab keeps its own subscription, separate from the
+// general panel state push, so a status tick never rebuilds the whole panel.
+function pushFestiveState() {
+  if (!panelLoaded) return;
+  send(panel, 'festive:state', festiveState());
 }
 
 // snowfall: live language switch. The preference lives outside settings.json.
@@ -137,10 +161,18 @@ function createOverlay(display) {
       const { level, message, lineNumber, sourceId } = e;
       console.log(`[overlay ${display.id}] ${level}: ${message} (${String(sourceId).split('/').pop()}:${lineNumber})`);
     });
-    win.webContents.on('render-process-gone', (_e, d) => console.log('[overlay] gone', d));
+    win.webContents.on('render-process-gone', (_e, d) => {
+      console.log('[overlay] gone', d);
+      // snowfall: a dead renderer must never keep a capture lease.
+      if (festiveController) festiveController.onRendererGone(display.id);
+    });
+  } else {
+    win.webContents.on('render-process-gone', () => {
+      if (festiveController) festiveController.onRendererGone(display.id);
+    });
   }
   win.on('closed', () => overlays.delete(display.id));
-  overlays.set(display.id, { win, display, stats: null });
+  overlays.set(display.id, { win, display, stats: null, ignoreMouse: true });
 }
 
 function syncOverlays() {
@@ -158,6 +190,8 @@ function syncOverlays() {
       send(o.win, 'overlay:display', displayInfo(d));
     }
   }
+  // snowfall: a display change may have destroyed the scene or a placement session.
+  if (festiveController) festiveController.onDisplaysChanged();
 }
 
 function overlayFor(sender) {
@@ -182,6 +216,8 @@ function setSnooze(minutes) {
   }
   state.set('snoozedUntil', until);
   command('snooze');
+  // snowfall: a snooze pauses Christmas mode (festive objects hide, Santa ends).
+  if (festiveController) festiveController.onSnowPaused(true);
   pushStateToPanel();
   updateTrayMenu();
 }
@@ -191,6 +227,7 @@ function wake() {
   if (settings.get('enabled')) {
     for (const { win } of overlays.values()) if (!win.isVisible()) win.showInactive();
     command('wake');
+    if (festiveController) festiveController.onSnowPaused(false);
   }
   pushStateToPanel();
   updateTrayMenu();
@@ -204,6 +241,19 @@ function action(name, arg) {
       break;
     case 'clear':
       command('clear');
+      // snowfall: Clear Snow melts the snow objects; garlands and gifts stay.
+      break;
+    case 'clearDecorations':
+      if (festiveController) festiveController.onClearDecorations();
+      break;
+    case 'makeSnowball':
+      if (festiveController) festiveController.makeSnowball();
+      break;
+    case 'sendSanta':
+      if (festiveController) festiveController.sendSanta();
+      break;
+    case 'placeGarland':
+      if (festiveController) festiveController.startPlacement();
       break;
     case 'plow':
       if (!isActive()) wake();
@@ -231,7 +281,11 @@ function applySetting(key, value) {
   }
   if (key === 'enabled') {
     if (value) wake();
-    else command('snooze');
+    else {
+      command('snooze');
+      // snowfall: snow off pauses Christmas mode exactly like a snooze.
+      if (festiveController) festiveController.onSnowPaused(true);
+    }
   }
   if (key === 'launchAtLogin') applyLaunchAtLogin(app, value);
   broadcast('overlay:settings', settings.all());
@@ -361,6 +415,7 @@ function updateTrayMenu() {
       : { label: t('update.tray.ready', { version: updateState.availableVersion }), click: openUpdateSettings })
     : null;
   // snowfall: tray labels are localized; this menu is rebuilt after a language change.
+  const festiveOn = festiveController ? festiveController.enabled() : false;
   const menu = Menu.buildFromTemplate([
     { label: t('tray.open'), click: showPanel },
     ...(updateItem ? [updateItem] : []),
@@ -368,6 +423,19 @@ function updateTrayMenu() {
     { label: t('panel.weather.buryTitle'), click: () => action('bury') },
     { label: t('tray.plow'), click: () => action('plow') },
     { label: t('tray.clear'), click: () => action('clear') },
+    { type: 'separator' },
+    // snowfall: one Christmas mode checkbox plus a manual Santa dispatch.
+    {
+      label: t('tray.christmasMode'),
+      type: 'checkbox',
+      checked: festiveOn,
+      click: (item) => setFestiveMode(item.checked),
+    },
+    {
+      label: t('tray.sendSanta'),
+      enabled: festiveOn && !snoozed && !(festiveController && festiveController.state().status.santaFlying),
+      click: () => action('sendSanta'),
+    },
     { type: 'separator' },
     snoozed
       ? { label: t('tray.wake'), click: () => action('wake') }
@@ -391,6 +459,15 @@ function createTray() {
   updateTrayMenu();
   tray.on('click', togglePanel);
   tray.on('right-click', () => tray.popUpContextMenu(tray._menu));
+}
+
+// snowfall: the single user-visible Christmas switch; also rebuilds the tray from
+// the same source of truth and pushes the new state to the panel.
+function setFestiveMode(enabled) {
+  if (!festiveController) return;
+  festiveController.setEnabled(enabled);
+  updateTrayMenu();
+  pushStateToPanel();
 }
 
 // ------------------------------------------------------------------ scheduler
@@ -447,6 +524,8 @@ function registerIpc() {
     platform: process.platform,
     version: app.getVersion(),
     language: localeManager.state(),
+    // snowfall: the Christmas tab reads this snapshot on first paint.
+    festive: festiveState(),
   }));
   ipcMain.handle('panel:stats', () => {
     let area = 0, maxDepth = 0, fps = 0, n = 0, flakes = 0, plows = 0;
@@ -468,6 +547,83 @@ function registerIpc() {
     const url = getAboutLink(id);
     if (!url) throw new Error('Unknown about link');
     await shell.openExternal(url);
+  });
+  // snowfall: fixed Christmas-mode operations. The renderer can only name these.
+  ipcMain.handle('festive:hello', (e) => {
+    const o = overlayFor(e.sender);
+    return festiveController ? festiveController.hello(o ? o.display.id : null) : null;
+  });
+  ipcMain.handle('festive:state', () => festiveState());
+  ipcMain.handle('festive:set-mode', (_e, enabled) => {
+    if (typeof enabled !== 'boolean') throw new TypeError('enabled must be a boolean');
+    setFestiveMode(enabled);
+    return festiveState();
+  });
+  ipcMain.handle('festive:set-preset', (_e, preset) => {
+    if (!festiveController) throw new Error('Christmas mode is unavailable');
+    festiveController.setPreset(preset);
+    pushStateToPanel();
+    return festiveState();
+  });
+  ipcMain.handle('festive:set-custom-color', (_e, color) => {
+    if (!festiveController) throw new Error('Christmas mode is unavailable');
+    festiveController.setCustomColor(color);
+    pushStateToPanel();
+    return festiveState();
+  });
+  ipcMain.handle('festive:set-garland-style', (_e, style) => {
+    if (!festiveController) throw new Error('Christmas mode is unavailable');
+    const payload = style && typeof style === 'object' ? style : {};
+    festiveController.setGarlandStyle({
+      size: typeof payload.size === 'string' ? payload.size : undefined,
+      twinkle: typeof payload.twinkle === 'boolean' ? payload.twinkle : undefined,
+    });
+    pushStateToPanel();
+    return festiveState();
+  });
+  ipcMain.handle('festive:action', (_e, name) => {
+    if (!festiveController) return { ok: false };
+    switch (name) {
+      case 'makeSnowball': festiveController.makeSnowball(); break;
+      case 'sendSanta': festiveController.sendSanta(); break;
+      case 'placeGarland': festiveController.startPlacement(); break;
+      case 'placeTree': festiveController.startPlacement({ kind: 'tree' }); break;
+      case 'clearDecorations': festiveController.onClearDecorations(); break;
+      default: return { ok: false, notice: 'unknown-action' };
+    }
+    pushStateToPanel();
+    updateTrayMenu();
+    return festiveState();
+  });
+  // snowfall: overlay -> main capture intent and placement anchors.
+  ipcMain.on('festive:capture', (e, payload) => {
+    if (!festiveController) return;
+    const o = overlayFor(e.sender);
+    if (!o) return;
+    festiveController.requestCapture(o.display.id, payload);
+  });
+  ipcMain.handle('festive:anchor', (e, payload) => {
+    if (!festiveController) return { ok: false, notice: 'mode-off' };
+    const o = overlayFor(e.sender);
+    if (!o) return { ok: false, notice: 'unknown-display' };
+    const result = festiveController.handleAnchor(payload && payload.anchor, payload && payload.ctrl);
+    pushStateToPanel();
+    return result;
+  });
+  ipcMain.on('festive:cancel-placement', () => {
+    if (!festiveController) return;
+    festiveController.cancelPlacement();
+    pushStateToPanel();
+  });
+  ipcMain.on('festive:status', (e, payload) => {
+    if (!festiveController) return;
+    const o = overlayFor(e.sender);
+    if (!o) return;
+    festiveController.onStatus(o.display.id, payload);
+    pushFestiveState();
+  });
+  ipcMain.on('festive:notice', (_e, payload) => {
+    if (festiveController && payload && payload.notice) festiveController.notice(payload.notice);
   });
   // snowfall: native signed updates; renderer can only trigger fixed operations.
   ipcMain.handle(UPDATE_IPC.GET_STATE, () => updateService.getState());
@@ -582,10 +738,37 @@ app.whenReady().then(() => {
   createPanel();
   updateService.start();
 
+  // snowfall: the Christmas controller owns capture leases, the placement session
+  // and preferences; overlays are already created so it can address them.
+  const festivePreferences = new FestivePreferences({ userDataDir: userData });
+  festiveController = new FestiveController({
+    overlays,
+    preferences: festivePreferences,
+    t,
+    broadcast,
+    isSnowActive: isActive,
+    // snowfall: a denied action raises a localized toast in the panel, so a
+    // repeated request at a cap is never silently swallowed.
+    onNotice: (code) => send(panel, 'festive:notice', { code }),
+  });
+  // A persisted "on" state starts the layer on already-open overlays.
+  if (festiveController.enabled()) {
+    broadcast('festive:command', { type: 'festive:mode', enabled: true });
+  }
+  updateTrayMenu();
+  pushStateToPanel();
+
   screen.on('display-added', syncOverlays);
   screen.on('display-removed', syncOverlays);
   screen.on('display-metrics-changed', syncOverlays);
-  powerMonitor.on('resume', () => broadcast('overlay:command', { type: 'resume' }));
+  powerMonitor.on('resume', () => {
+    // snowfall: a resume drops every capture and ends any placement session.
+    if (festiveController) festiveController.onSuspend();
+    broadcast('overlay:command', { type: 'resume' });
+  });
+  powerMonitor.on('suspend', () => {
+    if (festiveController) festiveController.onSuspend();
+  });
 
   setInterval(tick, 1000);
   if (DEV) devRemote();
@@ -601,6 +784,10 @@ app.on('second-instance', showPanel);
 app.on('window-all-closed', (e) => { if (!quitting) e.preventDefault(); });
 app.on('before-quit', () => {
   quitting = true;
+  if (festiveController) {
+    festiveController.onSuspend();
+    festiveController.dispose();
+  }
   if (updateService) updateService.stop();
   if (settings) settings.flush();
   if (state) state.flush();

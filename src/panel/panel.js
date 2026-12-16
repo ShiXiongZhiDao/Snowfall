@@ -93,15 +93,21 @@ function moveInk() {
   ink.style.width = on.offsetWidth + 'px';
   ink.style.transform = `translateX(${on.offsetLeft - 3}px)`;
 }
-tabs.forEach((b, idx) => b.addEventListener('click', () => {
+tabs.forEach((b) => b.addEventListener('click', () => {
   const cur = tabs.findIndex((x) => x.classList.contains('on'));
+  const idx = tabs.indexOf(b);
   tabs.forEach((x) => x.classList.toggle('on', x === b));
-  $$('.view').forEach((v, i) => {
-    v.classList.toggle('on', i === idx);
-    v.classList.toggle('left', i < idx);
+  // snowfall: views are matched by name, not by index, so a tab can never
+  // open the wrong panel when the tab and section orders differ.
+  const activeName = b.dataset.tab;
+  const views = $$('.view');
+  const activeIndex = views.findIndex((v) => v.dataset.view === activeName);
+  views.forEach((v, i) => {
+    v.classList.toggle('on', i === activeIndex);
+    v.classList.toggle('left', i < activeIndex);
   });
   if (cur !== idx) moveInk();
-  if (b.dataset.tab === 'folders') refreshFolders();
+  if (activeName === 'folders') refreshFolders();
 }));
 requestAnimationFrame(moveInk);
 
@@ -438,6 +444,12 @@ $('#restore-all').addEventListener('click', async () => {
 });
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') api.hide(); });
+
+// snowfall: the Christmas tab raises localized toasts through this one channel,
+// so its own module never touches the shared toast element directly.
+window.addEventListener('snowfall:toast', (event) => {
+  if (event.detail) toast(String(event.detail));
+});
 
 // ------------------------------------------------------------------ wiring
 api.on('panel:state', (s) => {

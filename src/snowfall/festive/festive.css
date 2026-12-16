@@ -1,0 +1,66 @@
+/* snowfall: Christmas tab. Snowfall-owned styles; the protected panel.css is untouched. */
+
+.festive-switch-card { padding: 4px 14px; }
+.festive-switch { padding: 10px 0; }
+
+.festive-tiles { margin-top: 8px; }
+.ic.snow { background: linear-gradient(145deg, #eaf5ff, #a9cbe8); color: #2a4a68; }
+.ic.garland { background: linear-gradient(145deg, #ffd9a3, #e0763c); color: #3a2109; }
+.ic.tree { background: linear-gradient(145deg, #9be0b6, #2f7d55); color: #0f3323; }
+.ic.santa { background: linear-gradient(145deg, #ff7a6e, #b21f2d); }
+
+.festive-santa {
+  width: 100%; margin-top: 8px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px; text-align: left;
+}
+.festive-santa .hero-text { display: flex; flex-direction: column; gap: 2px; }
+.festive-santa b { font-size: 13px; }
+.festive-santa small { color: var(--faint); font-size: 11px; }
+.festive-santa[disabled] { opacity: 0.55; }
+
+.festive-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.festive-sizes { margin-bottom: 4px; }
+.festive-twinkle { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.festive-presets button {
+  height: 34px; border-radius: 9px; font-size: 11.5px; font-weight: 600;
+  color: var(--muted); background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 0.2s, color 0.2s, transform 0.35s var(--spring);
+}
+.festive-presets button:hover { color: var(--text); background: rgba(255, 255, 255, 0.1); }
+.festive-presets button:active { transform: scale(0.96); }
+.festive-presets button.on { color: var(--text); box-shadow: inset 0 0 0 1.5px rgba(159, 224, 255, 0.6); background: rgba(159, 224, 255, 0.12); }
+.festive-presets .dots { display: flex; gap: 2px; }
+.festive-presets .dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 5px currentColor; }
+
+.festive-custom-row { margin-top: 12px; }
+.festive-color-field { display: flex; align-items: center; gap: 10px; }
+.festive-color-field input[type=color] {
+  width: 44px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none;
+  box-shadow: inset 0 0 0 1px var(--stroke); cursor: pointer;
+}
+.festive-swatches { display: flex; gap: 5px; flex: 1; }
+.festive-swatches .swatch { flex: 1; height: 18px; border-radius: 6px; box-shadow: 0 0 8px currentColor; }
+
+.festive-counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.festive-counts .chip { padding: 6px 6px; background: rgba(255, 255, 255, 0.04); }
+.festive-counts .chip .k { font-size: 9.5px; letter-spacing: -0.01em; }
+.festive-counts .chip .v { font-size: 14px; }
+
+.festive-tips { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.festive-tips li { position: relative; padding-left: 16px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.festive-tips li::before {
+  content: ""; position: absolute; left: 3px; top: 5px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--ice); box-shadow: 0 0 6px rgba(159, 224, 255, 0.7);
+}
+
+.festive-clear { width: 100%; margin-top: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; }
+.festive-clear .hero-text { display: flex; flex-direction: column; gap: 2px; }
+.festive-clear b { font-size: 13px; }
+.festive-clear small { color: var(--faint); font-size: 11px; }
+.festive-clear[disabled] { opacity: 0.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-presets button, .festive-tips li { transition-duration: 0.01s !important; }
+}
