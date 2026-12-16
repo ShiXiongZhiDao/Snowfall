@@ -1,17 +1,17 @@
 // snowfall: Christmas tab behaviour. Labels and tips are bound by panel.js
 // through data-i18n; this module only handles the mode switch, the presets,
 // the custom colour and the state readout for this display.
+import * as constantsNs from './constants.js';
+
+const Constants = globalThis.SnowfallFestiveConstants || constantsNs;
 const api = window.frost;
 const festive = api && api.festive;
 
-const PRESET_KEYS = ['warm', 'colourful', 'redgold', 'iceblue', 'custom'];
-const PRESET_COLORS = {
-  warm: ['#ffe7bd', '#ffd293', '#fff3dc'],
-  colourful: ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c084fc'],
-  redgold: ['#ff5a5a', '#ffd166', '#ff8a5c'],
-  iceblue: ['#bfe9ff', '#9fe0ff', '#e8f8ff'],
-  custom: [],
-};
+const PRESET_KEYS = [...Object.keys(Constants.PRESETS), 'custom'];
+const PRESET_COLORS = { ...Constants.PRESETS, custom: [] };
+// The default palette comes from the shared constants so the panel and the
+// preference store cannot drift apart.
+const DEFAULT_PRESET = Constants.DEFAULT_GARLAND_PRESET;
 const SIZE_KEYS = ['small', 'medium', 'large', 'huge'];
 
 if (festive) {
@@ -36,7 +36,7 @@ if (festive) {
 
   function presetColors(id, custom) {
     if (id === 'custom') return [custom || '#ffd9a3', custom || '#ffd9a3', custom || '#ffd9a3'];
-    return PRESET_COLORS[id] || PRESET_COLORS.warm;
+    return PRESET_COLORS[id] || PRESET_COLORS[DEFAULT_PRESET];
   }
 
   function buildPresets() {
@@ -72,7 +72,7 @@ if (festive) {
   function renderSwatches() {
     if (!swatches) return;
     swatches.innerHTML = '';
-    const colors = state ? state.colors : PRESET_COLORS.warm;
+    const colors = state ? state.colors : PRESET_COLORS[DEFAULT_PRESET];
     for (const color of colors.slice(0, 5)) {
       const dot = document.createElement('span');
       dot.className = 'swatch';

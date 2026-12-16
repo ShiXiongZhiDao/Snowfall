@@ -21,6 +21,10 @@ const { isPortableEnvironment } = require('../snowfall/update/platform');
 // snowfall: Christmas mode lives in src/snowfall/festive; main owns its capture
 // lease, placement session and preferences.
 const { FestiveController, FestivePreferences } = require('../snowfall/festive/main-controller');
+// snowfall: the upstream folder service writes the icon files and asks the shell
+// to refresh; this module re-creates the Snowfall-owned desktop.ini and
+// re-notifies asynchronously so Explorer drops its cached desktop icon.
+const { refreshFolderIcons } = require('../snowfall/folders/refresh');
 
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -655,10 +659,28 @@ function registerIpc() {
     const toBuf = (u) => Buffer.from(String(u).split(',')[1], 'base64');
     const imgs = { png1024: toBuf(images.png1024), sizes: {} };
     for (const [s, u] of Object.entries(images.sizes)) imgs.sizes[s] = toBuf(u);
-    return folders.apply(paths, styleId, imgs);
+    const results = await folders.apply(paths, styleId, imgs);
+    // snowfall: the upstream service rewrites `desktop.ini` in place and sends a
+    // single non-waiting shell notification. Explorer only re-parses a *new*
+    // desktop.ini and often misses a notice that arrives before it repaints, so
+    // the desktop kept showing the previous style. refresh() re-creates the file
+    // and re-notifies; it never touches the icon files or the backup record.
+    refreshFolderIcons((results || []).filter((r) => r && r.ok).map((r) => r.path));
+    return results;
   });
-  ipcMain.handle('folders:restore', (_e, p) => folders.restore(p));
-  ipcMain.handle('folders:restoreAll', () => folders.restoreAll());
+  ipcMain.handle('folders:restore', async (_e, p) => {
+    // Only a folder recorded by the folder service may be refreshed; the
+    // renderer cannot point the refresh at an arbitrary directory.
+    const known = folders.list().some((item) => item.path === p);
+    const result = await folders.restore(p);
+    if (known && result && result.ok) refreshFolderIcons([p]);
+    return result;
+  });
+  ipcMain.handle('folders:restoreAll', async () => {
+    const results = await folders.restoreAll();
+    refreshFolderIcons((results || []).filter((r) => r && r.ok).map((r) => r.path));
+    return results;
+  });
 }
 
 // ------------------------------------------------------------------ dev remote control

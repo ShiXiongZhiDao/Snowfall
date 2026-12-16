@@ -66,9 +66,10 @@ function harness({ snowActive = true } = {}) {
   };
 }
 
-test('the controller starts off, paused with snow off and warm white by default', () => {
+test('the controller reports the preset and size stored in the fixture and starts without a placement session', () => {
   const h = harness();
   const state = h.controller.state();
+  // The fixture pins warm/medium; shipped defaults are colourful/large.
   assert.equal(state.garlandPreset, 'warm');
   assert.deepEqual(state.colors, ['#ffe7bd', '#ffd293', '#fff3dc']);
   assert.equal(state.placement, null);

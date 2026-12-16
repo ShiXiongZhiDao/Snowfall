@@ -21,6 +21,31 @@
   "app": {
     "name": "雪落"
   },
+  "bento": {
+    "close": "關閉",
+    "heroKicker": "天氣 · 隨時待命",
+    "dock": {
+      "bury": "埋桌面",
+      "plow": "派鏟車",
+      "settings": "設定與更新"
+    },
+    "tile": {
+      "idle": "—",
+      "on": "開",
+      "off": "關",
+      "dressed": "個已裝飾",
+      "plow": "鏟雪車",
+      "plowing": "鏟雪中",
+      "clear": "清雪",
+      "snooze": "暫停",
+      "christmas": "聖誕",
+      "folders": "資料夾裝扮",
+      "garland": "燈串配色",
+      "twinkleState": "閃動：{state}",
+      "garlandCount_one": "{count} 條",
+      "garlandCount_other": "{count} 條"
+    }
+  },
   "units": {
     "centimeters": "公分"
   },
@@ -80,7 +105,8 @@
       "hours": "{hours} 小時 {minutes} 分"
     },
     "footer": {
-      "version": "{app} {version}",
+      "brand": "師兄知道",
+      "about": "關於",
       "quit": "結束雪落"
     }
   },

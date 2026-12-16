@@ -70,7 +70,12 @@
   });
 
   const GARLAND_SIZE_IDS = Object.freeze(Object.keys(GARLAND_SIZES));
-  const DEFAULT_GARLAND_SIZE = 'medium';
+  // Large is the shipped default: a medium string reads as decoration only at
+  // close range, and the first garland a user hangs should be the readable one.
+  const DEFAULT_GARLAND_SIZE = 'large';
+  // Colourful is the shipped default palette; the panel and the preferences
+  // both read it from here so the fallback cannot drift.
+  const DEFAULT_GARLAND_PRESET = 'colourful';
 
   // A potted Christmas tree is drawn from the ground contact point up. Fixed
   // size (not tied to the bulb-size setting); only the light colours follow the
@@ -168,6 +173,7 @@
     GARLAND_SIZES,
     GARLAND_SIZE_IDS,
     DEFAULT_GARLAND_SIZE,
+    DEFAULT_GARLAND_PRESET,
     TREE,
     SANTA,
     GIFT,

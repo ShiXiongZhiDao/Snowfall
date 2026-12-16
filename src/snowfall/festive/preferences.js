@@ -2,7 +2,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { PRESETS, DEFAULT_CUSTOM_COLOR, GARLAND_SIZE_IDS, DEFAULT_GARLAND_SIZE } = require('./constants');
+const {
+  PRESETS, DEFAULT_CUSTOM_COLOR, GARLAND_SIZE_IDS, DEFAULT_GARLAND_SIZE, DEFAULT_GARLAND_PRESET,
+} = require('./constants');
 
 // snowfall: Christmas-mode preferences live in their own file so the protected
 // upstream store/defaults stay untouched and Snowfall settings keep their shape.
@@ -14,7 +16,9 @@ const PRESET_IDS = Object.freeze([...Object.keys(PRESETS), 'custom']);
 const DEFAULTS = Object.freeze({
   schemaVersion: SCHEMA_VERSION,
   modeEnabled: false,
-  garlandPreset: 'warm',
+  // Colourful is the default palette: a first garland should look festive from
+  // across the room rather than read as a single warm wash.
+  garlandPreset: DEFAULT_GARLAND_PRESET,
   garlandCustomColor: DEFAULT_CUSTOM_COLOR,
   garlandSize: DEFAULT_GARLAND_SIZE,
   garlandTwinkle: true,
@@ -103,7 +107,7 @@ function resolveGarlandColors(preset, customColor) {
     const color = normalizeColor(customColor) || DEFAULT_CUSTOM_COLOR;
     return [color, color, color];
   }
-  return [...(PRESETS[preset] || PRESETS.warm)];
+  return [...(PRESETS[preset] || PRESETS[DEFAULTS.garlandPreset])];
 }
 
 class FestivePreferences {

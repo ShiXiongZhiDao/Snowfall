@@ -21,6 +21,31 @@
   "app": {
     "name": "Snowfall"
   },
+  "bento": {
+    "close": "Close",
+    "heroKicker": "Weather · ready when you are",
+    "dock": {
+      "bury": "Bury",
+      "plow": "Send the plow",
+      "settings": "Settings & updates"
+    },
+    "tile": {
+      "idle": "—",
+      "on": "On",
+      "off": "Off",
+      "dressed": "dressed",
+      "plow": "Plow",
+      "plowing": "Plowing",
+      "clear": "Clear",
+      "snooze": "Snooze",
+      "christmas": "Christmas",
+      "folders": "Folders",
+      "garland": "Garland colours",
+      "twinkleState": "Twinkle {state}",
+      "garlandCount_one": "{count} hung",
+      "garlandCount_other": "{count} hung"
+    }
+  },
   "units": {
     "centimeters": "cm"
   },
@@ -80,7 +105,8 @@
       "hours": "{hours}h {minutes}m"
     },
     "footer": {
-      "version": "{app} {version}",
+      "brand": "ShiXiongZhiDao",
+      "about": "About",
       "quit": "Quit Snowfall"
     }
   },
