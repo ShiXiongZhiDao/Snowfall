@@ -6,11 +6,19 @@
 // intent, main arbitrates, and a watchdog force-releases everything on suspend,
 // display change, renderer loss or a hard timeout.
 
-const { screen } = require('electron');
 const { TIMING, LIMITS, CAPTURE } = require('./constants');
 const { CaptureManager } = require('./capture-manager');
 const { PlacementSession, KIND } = require('./placement-session');
 const { FestivePreferences, resolveGarlandColors, normalizeColor } = require('./preferences');
+
+/**
+ * `electron` is loaded lazily: this module is also imported by Node unit tests,
+ * where Electron is not installed. Only `_cursorDisplayId` needs it, and the
+ * lookup is already wrapped in a try/catch that returns null.
+ */
+function electronScreen() {
+  return require('electron').screen;
+}
 
 const NOTICES = Object.freeze([
   'no-snow',
@@ -234,6 +242,8 @@ class FestiveController {
 
   _cursorDisplayId() {
     try {
+      const screen = electronScreen();
+      if (!screen) return null;
       const point = screen.getCursorScreenPoint();
       const display = screen.getDisplayNearestPoint(point);
       return display ? display.id : null;
