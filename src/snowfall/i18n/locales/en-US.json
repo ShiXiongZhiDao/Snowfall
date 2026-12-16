@@ -48,6 +48,7 @@
     "tabs": {
       "weather": "Weather",
       "folders": "Folders",
+      "christmas": "Christmas",
       "settings": "Settings",
       "about": "About"
     },
@@ -184,7 +185,115 @@
     "clear": "Clear snow now",
     "wake": "Wake up (stop snoozing)",
     "snooze15": "15 minutes",
-    "snowEnabled": "Snow enabled"
+    "snowEnabled": "Snow enabled",
+    "christmasMode": "Christmas mode",
+    "sendSanta": "Send Santa"
+  },
+  "festive": {
+    "title": "Christmas mode",
+    "subtitle": "Snowballs, garlands, and a sleigh ride",
+    "toggle": "Christmas mode",
+    "toggleHint": "Off until you switch it on; the snow stays as it is",
+    "hero": {
+      "makeSnowballTitle": "Make a snowball",
+      "makeSnowballSubtitle": "Scooped from a real drift",
+      "garlandTitle": "Hang a garland",
+      "garlandSubtitle": "Click the windows, drag nothing",
+      "treeTitle": "Place a tree",
+      "treeSubtitle": "One click to plant it",
+      "santaTitle": "Send Santa",
+      "santaSubtitle": "One flight per screen"
+    },
+    "labels": {
+      "colorsTitle": "Garland colours",
+      "colorsHint": "Each new garland keeps the colours it was made with",
+      "presets": "Presets",
+      "custom": "Custom colour",
+      "customHint": "Used by the Custom preset",
+      "sizeTitle": "Bulb size",
+      "sizeHint": "Applies to every garland",
+      "twinkle": "Twinkle",
+      "twinkleHint": "Each bulb blinks in its own rhythm",
+      "tips": "How to play",
+      "status": "On this screen",
+      "clearDecorations": "Clear decorations"
+    },
+    "preset": {
+      "warm": "Warm white",
+      "colourful": "Colourful",
+      "redgold": "Red & gold",
+      "iceblue": "Ice blue",
+      "custom": "Custom"
+    },
+    "size": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Extra large"
+    },
+    "tips": {
+      "roll": "Hold on a drift and drag to roll a snowball; rolling over snow makes it grow",
+      "stack": "Three aligned, steady snowballs become a snowman",
+      "throw": "Release quickly to throw; a hard impact scatters it back into the drift",
+      "garland": "Place the first anchor, Ctrl+click to add more, then click once to finish",
+      "tree": "Drag a tree to move it, scroll while hovering to resize",
+      "gift": "Click a landed gift to open it"
+    },
+    "status": {
+      "snowballs": "{count} snowballs",
+      "snowmen": "{count} snowmen",
+      "garlands": "{count} garlands",
+      "trees": "{count} trees",
+      "gifts": "{count} gifts",
+      "santaFlying": "Santa is flying",
+      "paused": "Snow is paused – decorations are hidden",
+      "off": "Christmas mode is off"
+    },
+    "chips": {
+      "snowballs": "Snowballs",
+      "snowmen": "Snowmen",
+      "garlands": "Garlands",
+      "trees": "Trees",
+      "gifts": "Gifts"
+    },
+    "limits": {
+      "snowball": "This screen is full of snowballs",
+      "garland": "This screen is full of garlands",
+      "tree": "This screen is full of trees",
+      "gift": "No room left for more gifts",
+      "santa": "Santa is already flying on this screen",
+      "noSnow": "There is not enough snow here to scoop from"
+    },
+    "clear": {
+      "title": "Clear decorations",
+      "subtitle": "Removes snowballs, snowmen, garlands and trees",
+      "done": "Decorations cleared"
+    },
+    "placement": {
+      "hint": "Anchor {count} of at least {minimum}: Ctrl+click for another, click to finish",
+      "treeHint": "Click once to plant the tree",
+      "remaining": "{seconds}s left",
+      "cancel": "Cancel",
+      "started": "Pick where the garland hangs",
+      "finished": "Garland hung",
+      "tooFew": "A garland needs at least two anchors"
+    },
+    "notice": {
+      "modeOff": "Christmas mode is off",
+      "snowPaused": "The snow is paused right now",
+      "santaInFlight": "Santa is already on his way",
+      "snowballLimit": "This screen already has enough snowballs",
+      "snowmanLimit": "This screen already has enough snowmen",
+      "garlandLimit": "This screen already has enough garlands",
+      "treeLimit": "This screen already has enough trees",
+      "giftLimit": "This screen already has enough gifts",
+      "anchorLimit": "That garland has as many anchors as it can hold",
+      "noDisplay": "No screen is available for decorations",
+      "noSnow": "Not enough snow here yet",
+      "tooFewAnchors": "A garland needs at least two anchors",
+      "alreadyPlacing": "A garland is already being placed",
+      "sessionTimeout": "The garland session timed out"
+    }
   },
   "dialog": {
     "chooseFolders": "Choose folders to decorate",
