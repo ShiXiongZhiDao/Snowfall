@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="../snowfall/about/about.css">
 <link rel="stylesheet" href="../snowfall/update/update.css">
 <link rel="stylesheet" href="../snowfall/festive/festive.css">
+<!-- snowfall: plan B board. Scoped to `.shell.bento`, which only appears once
+     panel-bento/bento.js runs, so the dark panel below stays a live fallback. -->
+<link rel="stylesheet" href="../snowfall/panel-bento/bento.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -185,6 +188,10 @@
           <span class="chip"><span class="k" data-i18n="festive.chips.gifts">Gifts</span><span class="v" id="fc-gifts" data-i18n-dynamic>0</span></span>
         </div>
       </div>
+      <button class="tile festive-clear" data-festive="clearDecorations">
+        <span class="ic clear"><svg><use href="#i-sparkle"/></svg></span>
+        <span class="hero-text"><b data-i18n="festive.clear.title">Clear decorations</b><small data-i18n="festive.clear.subtitle">Removes snowballs, snowmen, garlands and trees</small></span>
+      </button>
       <div class="card">
         <div class="lbl solo"><span data-i18n="festive.labels.tips">How to play</span></div>
         <ul class="festive-tips">
@@ -196,10 +203,6 @@
           <li data-i18n="festive.tips.gift">Click a gift</li>
         </ul>
       </div>
-      <button class="tile festive-clear" data-festive="clearDecorations">
-        <span class="ic clear"><svg><use href="#i-sparkle"/></svg></span>
-        <span class="hero-text"><b data-i18n="festive.clear.title">Clear decorations</b><small data-i18n="festive.clear.subtitle">Removes snowballs, snowmen and garlands</small></span>
-      </button>
     </section>
 
     <!-- ============================================================ SETTINGS -->
@@ -299,8 +302,8 @@
   </main>
 
   <footer class="foot">
-    <span id="ver" data-i18n-dynamic>Snowfall</span>
-    <button class="link" id="quit" data-i18n="panel.footer.quit">Quit Snowfall</button>
+    <span id="ver" data-i18n="panel.footer.brand">ShiXiongZhiDao</span>
+    <button type="button" class="link" id="about-open" data-i18n="panel.footer.about">About</button>
   </footer>
   <div class="toast" id="toast"></div>
 </div>
@@ -308,5 +311,8 @@
 <script type="module" src="../snowfall/about/panel.js"></script>
 <script type="module" src="../snowfall/update/panel.js"></script>
 <script type="module" src="../snowfall/festive/panel.js"></script>
+<!-- snowfall: plan B board, loaded last so every module above already wired its
+     own controls; bento.js only proxies and re-parents them. -->
+<script type="module" src="../snowfall/panel-bento/bento.js"></script>
 </body>
 </html>

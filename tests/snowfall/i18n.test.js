@@ -84,7 +84,10 @@ test('translator interpolates, pluralizes and never returns undefined', () => {
   assert.equal(zh.t('folders.decorated', { count: 2 }), '已装饰 2 个文件夹 🎄');
   assert.equal(zhTw.t('folders.decorated', { count: 2 }), '已裝飾 2 個資料夾 🎄');
   assert.equal(en.t('panel.status.depth', { mood: 'Blizzard!', depth: '3.4', unit: 'cm' }), 'Blizzard! · 3.4 cm on your desk');
-  assert.equal(zh.t('panel.footer.version', { app: '雪落', version: '0.1.1' }), '雪落 0.1.1');
+  assert.equal(zh.t('bento.tile.garlandCount', { count: 1 }), '1 条');
+  assert.equal(zh.t('bento.tile.garlandCount', { count: 3 }), '3 条');
+  assert.equal(en.t('bento.tile.garlandCount', { count: 1 }), '1 hung');
+  assert.equal(en.t('bento.tile.twinkleState', { state: 'Off' }), 'Twinkle Off');
   assert.equal(zhTw.t('panel.status.depth', { mood: '暴風雪！', depth: '3.4', unit: '公分' }), '暴風雪！ · 桌面積雪 3.4 公分');
   assert.equal(zhTw.t('settings.languageZhTw'), '繁體中文');
   assert.equal(typeof en.t('this.key.does.not.exist'), 'string');

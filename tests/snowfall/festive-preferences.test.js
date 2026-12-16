@@ -50,7 +50,7 @@ test('illegal values fall back field by field instead of failing', () => {
     garlandCustomColor: 'red',
   });
   assert.equal(normalized.modeEnabled, false);
-  assert.equal(normalized.garlandPreset, 'warm');
+  assert.equal(normalized.garlandPreset, 'colourful');
   assert.equal(normalized.garlandCustomColor, DEFAULTS.garlandCustomColor);
 });
 
@@ -100,7 +100,8 @@ test('colors resolve per preset and custom repeats the single colour', () => {
   assert.deepEqual(resolveGarlandColors('warm'), ['#ffe7bd', '#ffd293', '#fff3dc']);
   assert.equal(resolveGarlandColors('colourful').length >= 4, true);
   assert.deepEqual(resolveGarlandColors('custom', '#123456'), ['#123456', '#123456', '#123456']);
-  assert.deepEqual(resolveGarlandColors('unknown'), resolveGarlandColors('warm'));
+  // An unknown preset falls back to the shipped default, which is colourful.
+  assert.deepEqual(resolveGarlandColors('unknown'), resolveGarlandColors('colourful'));
   assert.deepEqual(resolveGarlandColors('custom', 'nope'), [DEFAULTS.garlandCustomColor, DEFAULTS.garlandCustomColor, DEFAULTS.garlandCustomColor]);
 });
 
@@ -146,11 +147,11 @@ test('a damaged file is kept next to the fresh preferences', () => {
 });
 
 test('bulb size and twinkle default on and survive a round trip', () => {
-  assert.equal(DEFAULTS.garlandSize, 'medium');
+  assert.equal(DEFAULTS.garlandSize, 'large');
   assert.equal(DEFAULTS.garlandTwinkle, true);
   const dir = tempDir();
   const store = new FestivePreferences({ userDataDir: dir });
-  assert.equal(store.get('garlandSize'), 'medium');
+  assert.equal(store.get('garlandSize'), 'large');
   assert.equal(store.get('garlandTwinkle'), true);
   store.set('garlandSize', 'huge');
   store.set('garlandTwinkle', false);
@@ -165,7 +166,7 @@ test('a file written before size and twinkle existed still loads', () => {
   const legacy = { schemaVersion: 1, modeEnabled: true, garlandPreset: 'iceblue', garlandCustomColor: '#aabbcc' };
   const normalized = normalizePreferences(legacy);
   assert.equal(normalized.modeEnabled, true);
-  assert.equal(normalized.garlandSize, 'medium');
+  assert.equal(normalized.garlandSize, 'large');
   assert.equal(normalized.garlandTwinkle, true);
   // the missing fields are not treated as corruption
   assert.equal(isDamaged(legacy), false);
@@ -176,7 +177,7 @@ test('an illegal size falls back without discarding the rest of the record', () 
     schemaVersion: 1, modeEnabled: true, garlandPreset: 'redgold',
     garlandCustomColor: '#123456', garlandSize: 'giant', garlandTwinkle: 'yes',
   });
-  assert.equal(normalized.garlandSize, 'medium');
+  assert.equal(normalized.garlandSize, 'large');
   assert.equal(normalized.garlandTwinkle, true);
   assert.equal(normalized.garlandPreset, 'redgold');
   assert.equal(isGarlandSize('small'), true);

@@ -945,6 +945,10 @@ export function createFestiveLayer({ api, S, getLedges, wake }) {
 
   function stepObjects(dt) {
     for (const object of L.scene.list()) {
+      // Garlands and trees are hosted by an anchor, not by a falling contact
+      // point: `stepRopes` and `stepTrees` own them. Running them through the
+      // host loop here would resolve a null host and delete them on frame one.
+      if (object.kind === 'garland' || object.kind === 'tree') continue;
       if (object.state === STATES.HIDDEN || object.state === STATES.DRAGGING) continue;
       if (object.state === STATES.FLYING) {
         const body = { x: object.x, y: object.y, vx: object.vx || 0, vy: object.vy || 0, radius: 0 };

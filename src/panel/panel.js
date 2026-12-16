@@ -11,7 +11,6 @@ document.body.classList.add(api.platform === 'win32' ? 'win' : 'mac');
 let settings = {};
 let runtime = {};
 let language = { preference: 'system', locale: 'en-US' };
-let version = '';
 let stats = null;
 let styleId = localStorage.getItem('frost.style') || STYLES[0].id;
 const PLOW_STEPS = [15, 30, 45, 60, 90, 120, 180];
@@ -202,9 +201,7 @@ function render() {
   });
   $$('#language-seg button').forEach((b) => b.classList.toggle('on', b.dataset.v === language.preference));
   $('#q-hint').textContent = QUALITY_HINTS[settings.quality] ? t(QUALITY_HINTS[settings.quality]) : '';
-  $('#ver').textContent = version
-    ? t('panel.footer.version', { app: t('app.name'), version })
-    : t('app.name');
+  $('#ver').textContent = t('panel.footer.brand');
   // snooze
   const snoozing = runtime.snoozedUntil > Date.now();
   const sheet = $('#snooze-sheet');
@@ -326,7 +323,14 @@ $$('#snooze-opts button').forEach((b) => b.addEventListener('click', () => {
     : t('toast.snooze', { duration: fmtMin(value) }));
 }));
 $('#wake').addEventListener('click', () => { api.action('wake'); $('#snooze-sheet').classList.remove('open'); toast(t('toast.wake')); });
-$('#quit').addEventListener('click', () => api.quit());
+// The footer's brand name opens the About view; quitting stays on the tray.
+// When the bento board is active it raises the sheet itself, so the plain tab
+// click is only the fallback for the dark panel.
+$('#about-open').addEventListener('click', () => {
+  if ($('#shell').classList.contains('bento')) return;
+  const tab = $('#tabs button[data-tab="about"]');
+  if (tab) tab.click();
+});
 
 let toastT = 0;
 function toast(msg) {
@@ -483,7 +487,6 @@ setInterval(() => { if (document.visibilityState === 'visible') pollStats(); }, 
   const s = await api.get();
   settings = s.settings;
   runtime = s.runtime;
-  version = s.version;
   adoptLanguage(s.language);
   applyStaticTexts();
   buildStyles();

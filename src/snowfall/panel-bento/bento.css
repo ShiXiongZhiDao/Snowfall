@@ -1,0 +1,528 @@
+/* snowfall: Bento panel shell (plan B).
+   Snowfall-owned styles. src/panel/panel.css is protected and stays untouched,
+   so this file re-themes the existing views and adds the tile board + bottom
+   sheet around them. Everything is scoped to `.shell.bento`, a class that only
+   appears once panel-bento/bento.js has built the board, so a failure falls
+   back to the untouched dark panel. */
+
+/* ------------------------------------------------------------------ tokens */
+.shell.bento {
+  /* The upstream views read these tokens, so redefining them here flips the
+     whole panel to light paper without editing them one component at a time. */
+  --text: #16242f;
+  --muted: #5d6d7d;
+  --faint: #8293a3;
+  --card: #ffffff;
+  --card-hi: #f7fbfd;
+  --stroke: #e3eaf1;
+  --ice: #1f8a6f;
+  --ice-2: #2f9e7e;
+  --bento-paper: linear-gradient(170deg, #f6f8fa 0%, #eef2f6 100%);
+  color-scheme: light;
+  color: var(--text);
+  background: var(--bento-paper);
+}
+
+/* `body.win .shell` in panel.css is (0,2,1), so this has to out-rank it. */
+body.win .shell.bento {
+  background: var(--bento-paper);
+}
+
+/* The header canvas paints white flakes for a dark surface, which are invisible
+   on paper. It stays hidden: the status line already carries the live reading.
+   panel.js keeps its requestAnimationFrame loop running, but with a zero-size
+   canvas every draw is a no-op, so the cost is one cheap callback per frame. */
+.shell.bento #sky { display: none; }
+
+/* Nav moves into the sheet, but the buttons stay in the DOM: panel.js and the
+   update service both drive navigation by clicking them. */
+.shell.bento .tabs { display: none; }
+
+/* The approved board carries every reading inside its own tile, so the separate
+   chip strip is hidden. It stays in the DOM because panel.js writes the live
+   values into it and the board mirrors those same elements. */
+.shell.bento .chips { display: none; }
+
+/* The board is the only fixed chrome; everything else is the sheet.
+   The toast is re-coloured too: panel.css gives it a dark navy surface and
+   never declares a color, so on paper the inherited dark text vanished. */
+.shell.bento .toast {
+  z-index: 24;
+  background: #16242f;
+  color: #f2f7fb;
+  box-shadow: 0 10px 26px rgba(14, 30, 44, 0.3);
+}
+
+/* ------------------------------------------------------------------ header */
+.shell.bento .top { padding: 15px 16px 11px; }
+.shell.bento h1 { font-size: 16px; color: #101b26; }
+.shell.bento #status { color: #5d6d7d; font-size: 11.5px; }
+.shell.bento .brand { gap: 9px; cursor: default; }
+.shell.bento .brand .titles { padding-left: 0; }
+/* The mark is drawn in currentColor and was white for the dark panel; on the
+   pale blue tile it needs a dark ink variant to stay visible. */
+.shell.bento .logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #dbeaf6, #b9d4e8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 12px rgba(60, 120, 160, 0.16);
+  color: #17405c;
+}
+.shell.bento .logo svg { filter: none; width: 20px; height: 20px; }
+.shell.bento .bt-brand-btn { cursor: pointer; border-radius: 10px; }
+.shell.bento .bt-brand-btn:focus-visible { outline: 2px solid #1f8a6f; outline-offset: 3px; }
+/* The switch needs its own checked state: `.shell.bento .switch .track` is
+   (0,4,0), which out-ranks panel.css's `.switch input:checked + .track`
+   (0,3,1), so the light rail would hide the on state entirely. */
+.shell.bento .switch .track { background: #dbe4ec; box-shadow: inset 0 0 0 1px rgba(22, 36, 47, 0.06); }
+.shell.bento .switch input:checked + .track {
+  background: linear-gradient(90deg, #23846a, #2f9e7e);
+  box-shadow: inset 0 0 0 1px rgba(35, 132, 106, 0.5);
+}
+.shell.bento .switch .knob {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 30, 44, 0.3), 0 0 0 1px rgba(22, 36, 47, 0.1);
+}
+.shell.bento .switch input:checked + .track .knob {
+  transform: translateX(18px);
+  box-shadow: 0 1px 4px rgba(14, 30, 44, 0.35);
+}
+.shell.bento .switch:active .knob { width: 26px; }
+.shell.bento .switch input:checked + .track:active .knob { transform: translateX(14px); }
+
+/* ------------------------------------------------------------------ board */
+.shell.bento .bento-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Row height is fixed at 104px exactly as in the approved board: the
+     spotlight takes two rows (208px), the four action gauges take one, and the
+     two wide cards take the last. `align-content: start` keeps that rhythm
+     instead of stretching rows to fill the window. */
+  grid-auto-rows: 104px;
+  gap: 9px;
+  padding: 4px 14px 10px;
+  overflow-y: auto;
+  align-content: start;
+}
+.shell.bento .bento-grid::-webkit-scrollbar { width: 0; }
+
+.shell.bento .bento-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 10px 11px 9px;
+  border: 1px solid #e3eaf1;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  text-align: left;
+  cursor: default;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(24, 44, 64, 0.05);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s, border-color 0.22s;
+}
+.shell.bento .bento-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(24, 44, 64, 0.09);
+  border-color: #cfdeea;
+}
+.shell.bento .bento-tile:active { transform: scale(0.985); }
+.shell.bento .bento-tile:focus-visible { outline: 2px solid #1f8a6f; outline-offset: 2px; }
+
+/* Each gauge carries a small icon badge in its top-left corner: the label and
+   the live reading stay at the bottom edge, so the badge names the tile at a
+   glance without competing with the number. */
+.shell.bento .bt-ic {
+  position: absolute;
+  top: 10px;
+  left: 11px;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: #f2f6f9;
+  color: #4f7d99;
+}
+.shell.bento .bt-ic-svg { width: 15px; height: 15px; }
+
+.shell.bento .bt-k {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: #78899a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.shell.bento .bt-v {
+  margin-top: 1px;
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #16242f;
+  line-height: 1.15;
+  /* The reading is always one line: a live change ("正在扫雪！") must never
+     wrap and push the label or the icon badge out of place. bento.js steps the
+     font size down when a longer value would not fit. */
+  display: block;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.shell.bento .bt-v small { font-size: 0.55em; font-weight: 600; color: #7b8b9b; letter-spacing: 0; margin-left: 2px; }
+
+/* Spotlight: full width, two rows, badge on the right, snow-line underneath. */
+.shell.bento .bento-tile.spot {
+  grid-column: span 4;
+  grid-row: span 2;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  /* The snow-line hugs the bottom edge, so a deeper bottom inset nudges the
+     text and the cloud badge up, clear of the curve. */
+  padding: 10px 16px 92px;
+  background: linear-gradient(125deg, #dcecf7 0%, #e7f1fb 45%, #f7fafd 100%);
+  border-color: #cfe2f1;
+}
+.shell.bento .bento-tile.span2 { grid-column: span 2; }
+
+.shell.bento .bt-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.shell.bento .bt-text b {
+  display: block;
+  font-size: 18px;
+  font-weight: 730;
+  letter-spacing: -0.02em;
+  color: #14344a;
+}
+.shell.bento .bt-text small { font-size: 11px; color: #537d98; line-height: 1.4; }
+.shell.bento .spot .bt-k { color: #4b7590; }
+
+.shell.bento .bt-badge {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(60, 120, 160, 0.16);
+  color: #2b6d94;
+}
+.shell.bento .bt-badge svg { width: 28px; height: 28px; }
+
+/* The snow-line is the live drift history, drawn along the card's bottom edge. */
+.shell.bento .bt-spark {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 40px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.shell.bento .bt-spark path { vector-effect: non-scaling-stroke; }
+
+/* The garland tile is the one dark card on the board: it carries colour, so it
+   reads as the festive surface rather than another grey gauge. */
+.shell.bento .bento-tile.dark {
+  background: linear-gradient(135deg, #223140, #16222d);
+  border-color: #22303c;
+  color: #eaf2f8;
+}
+.shell.bento .bento-tile.dark:hover { border-color: #35485a; box-shadow: 0 8px 20px rgba(14, 30, 44, 0.28); }
+.shell.bento .bento-tile.dark .bt-k { color: #93a9bb; }
+.shell.bento .bento-tile.dark .bt-v { color: #f3f8fc; font-size: 16px; }
+/* The size qualifier sits right after the colour name, lighter and smaller, as
+   on the approved card ("暖白 中号"). */
+.shell.bento .bento-tile.dark .bt-v small { color: #9db2c3; font-size: 0.69em; font-weight: 650; margin-left: 5px; }
+.shell.bento .bento-tile.dark .bt-ic { background: rgba(255, 255, 255, 0.09); color: #ffd98a; }
+.shell.bento .bt-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+/* The chips are pale pills with dark ink, matching the approved board; on the
+   dark garland card a translucent fill would read as a faded smudge. */
+.shell.bento .bt-chip {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #f2f6f9;
+  border: 1px solid #e4ecf2;
+  color: #5a6d7d;
+  white-space: nowrap;
+}
+
+/* The folders tile replaces its action line with a decorative fill bar. */
+.shell.bento .bt-mini {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 9px;
+  height: 4px;
+  border-radius: 3px;
+  background: #eaf0f5;
+  overflow: hidden;
+}
+.shell.bento .bt-mini i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #7cc4e0, #2f9e7e);
+  transition: width 0.3s var(--ease);
+}
+.shell.bento .bento-tile:has(.bt-mini) { padding-bottom: 20px; }
+
+/* A snoozed board says so on the tile itself. */
+.shell.bento .bento-tile.on {
+  border-color: rgba(47, 158, 126, 0.55);
+  background: #f4faf8;
+}
+
+/* ------------------------------------------------------------------ dock */
+.shell.bento .bento-dock {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 9px 14px 10px;
+  border-top: 1px solid #e3eaf1;
+  background: rgba(248, 250, 252, 0.94);
+}
+.shell.bento .bento-dock button {
+  flex: 1;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid #dbe4ec;
+  background: #fff;
+  color: #3d4d5c;
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 1px 2px rgba(20, 40, 60, 0.05);
+  transition: background 0.2s, border-color 0.2s, transform 0.3s var(--spring);
+}
+.shell.bento .bento-dock button:hover { border-color: #bfcedd; color: #16242f; }
+.shell.bento .bento-dock button:active { transform: scale(0.97); }
+.shell.bento .bento-dock button:focus-visible { outline: 2px solid #1f8a6f; outline-offset: 2px; }
+.shell.bento .bento-dock button.primary {
+  flex: 1.6;
+  border-color: #22816a;
+  background: linear-gradient(135deg, #2f9e7e, #23846a);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(35, 132, 106, 0.24);
+}
+.shell.bento .bento-dock button.primary:hover { filter: brightness(1.04); }
+.shell.bento .bento-dock button svg { width: 15px; height: 15px; }
+/* update/panel.js flags the Settings tab; the dock mirrors the dot. */
+.shell.bento .bento-dock button.dot::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1f8a6f;
+  box-shadow: 0 0 0 2px rgba(31, 138, 111, 0.18);
+}
+.shell.bento .bento-dock button { position: relative; }
+
+/* ------------------------------------------------------------------ sheet */
+.shell.bento .bento-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  background: rgba(16, 30, 42, 0.34);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease);
+}
+.shell.bento.sheet-open .bento-scrim { opacity: 1; pointer-events: auto; }
+
+.shell.bento .bento-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: min(556px, calc(100% - 76px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px 22px 0 0;
+  background: #fbfcfe;
+  box-shadow: 0 -20px 44px rgba(14, 30, 44, 0.22);
+  transform: translateY(calc(100% + 26px));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.shell.bento.sheet-open .bento-sheet { transform: none; }
+/* `hidden` lands only after the slide-out finishes, so the panel can still
+   animate; once it is set the sheet leaves the layout and cannot be scrolled
+   into or tabbed through. */
+.shell.bento .bento-sheet[hidden] { display: none; }
+
+.shell.bento .bento-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 8px 16px;
+}
+.shell.bento .bento-grab {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 38px;
+  height: 4px;
+  margin-left: -19px;
+  border-radius: 3px;
+  background: #d3dde6;
+}
+.shell.bento .bento-bar b {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #101b26;
+}
+.shell.bento .bento-close {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #dde5ec;
+  background: #fff;
+  color: #63768a;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  transition: background 0.2s, border-color 0.2s;
+}
+.shell.bento .bento-close:hover { background: #f2f6f9; border-color: #c7d5e0; }
+.shell.bento .bento-close:focus-visible { outline: 2px solid #1f8a6f; outline-offset: 2px; }
+.shell.bento .bento-close svg { width: 13px; height: 13px; }
+
+.shell.bento .bento-sheet main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The board already exposes bury / plow / clear / snooze, so the weather sheet
+   keeps only the parameters and the snooze options. The view is keyed
+   `data-view="snow"` in index.html, not "weather". */
+.shell.bento .view[data-view="snow"] .hero,
+.shell.bento .view[data-view="snow"] .tiles { display: none; }
+
+/* ------------------------------------------------------------------ light re-skin of upstream components */
+.shell.bento .card { background: #fff; box-shadow: inset 0 0 0 1px #e6ecf2, 0 1px 2px rgba(24, 44, 64, 0.04); }
+.shell.bento .lbl { color: #22303c; }
+.shell.bento .lbl em { color: var(--ice); }
+
+.shell.bento input[type=range]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #79c3df, #2f9e7e) 0 / var(--p) 100% no-repeat, #e9eff4;
+  box-shadow: inset 0 0 0 1px rgba(22, 36, 47, 0.05);
+}
+.shell.bento input[type=range]::-webkit-slider-thumb {
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(16, 30, 44, 0.32), 0 0 0 1px rgba(22, 36, 47, 0.08);
+}
+.shell.bento input[type=range]:hover::-webkit-slider-thumb {
+  box-shadow: 0 1px 4px rgba(16, 30, 44, 0.32), 0 0 0 6px rgba(47, 158, 126, 0.14);
+}
+.shell.bento input[type=range]:active::-webkit-slider-thumb {
+  box-shadow: 0 1px 6px rgba(16, 30, 44, 0.36), 0 0 0 9px rgba(47, 158, 126, 0.18);
+}
+
+.shell.bento .seg { background: #eef2f6; box-shadow: inset 0 0 0 1px #e6ecf2; }
+.shell.bento .seg button { color: #6e8091; }
+.shell.bento .seg button:hover { color: #16242f; }
+.shell.bento .seg button.on {
+  background: #fff;
+  color: #16242f;
+  box-shadow: 0 1px 3px rgba(20, 40, 60, 0.12);
+}
+.shell.bento .seg button:focus-visible { outline: 2px solid #1f8a6f; outline-offset: 1px; }
+
+.shell.bento .toggle + .toggle { border-top-color: #edf1f5; }
+.shell.bento .toggle b { color: #22303c; }
+.shell.bento .toggle small { color: var(--faint); }
+.shell.bento .toggle i { background: #dbe4ec; }
+/* The knob is white on a pale grey track: without a ring it disappears. */
+.shell.bento .toggle i::after {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 30, 44, 0.3), 0 0 0 1px rgba(22, 36, 47, 0.1);
+}
+.shell.bento .toggle input:checked + i { background: linear-gradient(90deg, #23846a, #2f9e7e); }
+.shell.bento .toggle input:checked + i::after { box-shadow: 0 1px 3px rgba(16, 30, 44, 0.32); }
+.shell.bento .toggle:focus-within i { outline: 2px solid #1f8a6f; outline-offset: 2px; }
+
+.shell.bento .sheet { background: #eef4fb; box-shadow: inset 0 0 0 1px #dbe7f1; }
+.shell.bento .sheet-title { color: #4a5f70; }
+.shell.bento .wake { background: linear-gradient(90deg, #23846a, #2f9e7e); color: #fff; }
+
+.shell.bento .intro b { color: #101b26; }
+.shell.bento .style:hover { background: #f2f6f9; }
+.shell.bento .style.on { background: rgba(47, 158, 126, 0.1); box-shadow: inset 0 0 0 1.5px rgba(47, 158, 126, 0.6); }
+.shell.bento .style.on span { color: #16242f; }
+
+.shell.bento .drop { border-color: rgba(47, 158, 126, 0.34); background: rgba(47, 158, 126, 0.045); }
+.shell.bento .drop.over { background: rgba(47, 158, 126, 0.14); border-color: var(--ice); }
+.shell.bento .drop-art { background: rgba(47, 158, 126, 0.12); color: var(--ice); }
+.shell.bento .drop-plus { background: var(--ice); color: #fff; }
+.shell.bento .link { color: var(--ice); }
+
+.shell.bento .list-head { color: #8293a3; }
+.shell.bento .list li { background: #fff; box-shadow: inset 0 0 0 1px #e6ecf2; }
+.shell.bento .list li .meta b { color: #22303c; }
+.shell.bento .list .restore { background: #f2f6f9; color: #5d6d7d; }
+.shell.bento .list .restore:hover { background: #e7eef4; color: #16242f; }
+
+.shell.bento .about-link { background: #f2f6f9; box-shadow: inset 0 0 0 1px #e6ecf2; color: #22303c; }
+.shell.bento .about-link:hover { background: #e7eef4; }
+.shell.bento .about-title { color: #101b26; }
+.shell.bento .about-qr-fallback { color: var(--muted); }
+.shell.bento .about-support > summary::after { color: var(--muted); }
+.shell.bento .about-support-hint { color: var(--ice); }
+
+.shell.bento .update-title { color: #22303c; }
+.shell.bento .update-progress { background: #e9eff4; }
+.shell.bento .update-progress::-webkit-progress-bar { background: #e9eff4; }
+.shell.bento .update-progress::-webkit-progress-value { background: linear-gradient(90deg, #23846a, #2f9e7e); }
+.shell.bento .update-button { background: #f2f6f9; box-shadow: inset 0 0 0 1px #e6ecf2; color: #22303c; }
+.shell.bento .update-button:hover { background: #e7eef4; }
+.shell.bento .update-error { color: #b3261e; }
+
+.shell.bento .festive-presets button { background: #f2f6f9; box-shadow: inset 0 0 0 1px #e6ecf2; color: #5d6d7d; }
+.shell.bento .festive-presets button:hover { background: #e7eef4; color: #16242f; }
+.shell.bento .festive-presets button.on {
+  background: rgba(47, 158, 126, 0.1);
+  color: #16242f;
+  box-shadow: inset 0 0 0 1.5px rgba(47, 158, 126, 0.6);
+}
+.shell.bento .festive-counts .chip { background: #f2f6f9; box-shadow: none; }
+.shell.bento .festive-twinkle { border-top-color: #edf1f5; }
+.shell.bento .festive-tips li { color: var(--muted); }
+.shell.bento .festive-tips li::before { background: var(--ice); box-shadow: none; }
+.shell.bento .festive-color-field input[type=color] { box-shadow: inset 0 0 0 1px #dbe4ec; }
+
+.shell.bento .foot { padding: 6px 16px 9px; border-top-color: #e3eaf1; color: var(--faint); }
+.shell.bento .foot .link { color: #5d6d7d; }
+
+/* Focus rings that panel.css never had, so keyboard users can see the target. */
+.shell.bento button:focus-visible,
+.shell.bento .style:focus-visible { outline: 2px solid #1f8a6f; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell.bento .bento-sheet,
+  .shell.bento .bento-tile,
+  .shell.bento .bento-scrim { transition-duration: 0.01s !important; }
+}
