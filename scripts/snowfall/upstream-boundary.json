@@ -18,8 +18,10 @@
     "package-lock.json",
     "package.json",
     "src/main/main.js",
+    "src/overlay/app.js",
     "src/panel/index.html",
     "src/panel/panel.js",
+    "src/preload/overlay.js",
     "src/preload/panel.js"
   ],
   "allowedNewPathPrefixes": [
@@ -41,7 +43,8 @@
     "docs/USER_GUIDE.zh-TW.md"
   ],
   "protectedUpstreamPaths": [
-    "src/overlay/",
+    "src/overlay/engine/",
+    "src/overlay/index.html",
     "src/native/",
     "src/main/folders.js",
     "src/main/ico.js",

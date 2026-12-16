@@ -33,6 +33,18 @@ contextBridge.exposeInMainWorld('frost', {
   about: {
     openLink: (id) => ipcRenderer.invoke('snowfall:open-about-link', id),
   },
+  // snowfall: fixed Christmas-mode surface. The renderer can only name these
+  // operations and preset ids; main validates every value.
+  festive: {
+    getState: () => ipcRenderer.invoke('festive:state'),
+    setMode: (enabled) => ipcRenderer.invoke('festive:set-mode', !!enabled),
+    setPreset: (preset) => ipcRenderer.invoke('festive:set-preset', preset),
+    setCustomColor: (color) => ipcRenderer.invoke('festive:set-custom-color', color),
+    setGarlandStyle: (style) => ipcRenderer.invoke('festive:set-garland-style', style),
+    action: (name) => ipcRenderer.invoke('festive:action', name),
+    onState: (cb) => { ipcRenderer.on('festive:state', (_e, data) => cb(data)); },
+    onNotice: (cb) => { ipcRenderer.on('festive:notice', (_e, data) => cb(data)); },
+  },
   update: {
     getState: () => ipcRenderer.invoke(UPDATE_IPC.GET_STATE),
     check: () => ipcRenderer.invoke(UPDATE_IPC.CHECK),

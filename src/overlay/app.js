@@ -3,6 +3,9 @@ import { Renderer } from './engine/renderer.js';
 import { Ledges } from './engine/roofs.js';
 import { Particles, T } from './engine/particles.js';
 import { Plow } from './engine/plow.js';
+// snowfall: the Christmas layer lives entirely in src/snowfall/festive and only
+// reads the snow through the Ledges/Roof surface API.
+import { createFestiveLayer } from '../snowfall/festive/overlay-layer.js';
 
 const api = window.frost;
 const canvas = document.getElementById('c');
@@ -34,6 +37,8 @@ const ledges = new Ledges();
 const P = new Particles(14000);
 let plows = [];
 let renderer = null;
+// snowfall: the festive layer is created once the overlay knows its display.
+let festive = null;
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -58,6 +63,8 @@ function layout() {
     S.offY = window.screenY - S.display.bounds.y;
   }
   if (renderer) renderer.resize(S.W, S.H, S.dpr);
+  // snowfall: the festive canvases follow the same size and DPR tier.
+  if (festive) festive.layout();
 }
 
 // ------------------------------------------------------------------ the Windows taskbar
@@ -181,6 +188,9 @@ function triggerPlows(manual) {
 }
 
 function onCommand(c) {
+  // snowfall: snow on/off, clear and snooze also drive the festive layer's
+  // cleanup matrix; its own commands arrive on a separate fixed channel.
+  if (festive) festive.command(c);
   switch (c.type) {
     case 'bury':
       S.active = true;
@@ -417,9 +427,16 @@ function step(dt) {
   if (S.clearing > 0) frostTarget = 0;
   const fk = frostTarget > S.frost ? 1 - Math.exp(-dt / (S.bury > 0 ? 5 : 28)) : 1 - Math.exp(-dt / 1.4);
   S.frost += (frostTarget - S.frost) * fk;
+
+  // snowfall: the Christmas layer steps after the snow so it sees this frame's
+  // window rects, surfaces and cursor.
+  if (festive) festive.step(dt);
 }
 
 function anythingVisible() {
+  // snowfall: a visible festive object or a live placement session keeps the
+  // overlay awake, so it can never sleep while a capture or decoration is shown.
+  if (festive && festive.visible()) return true;
   if (P.n > 0 || plows.length || S.frost > 0.004 || S.intensity > 0.002) return true;
   if (ledges.ground.peak > 0.02) return true;
   for (const r of ledges.list) if (r.peak > 0.02) return true;
@@ -446,6 +463,8 @@ function frame(ts) {
 
   step(dt);
   renderer.render({ windows: ledges.windows, roofs: ledges.list, ground: ledges.ground, plows, P, frost: S.frost, time: S.time, clip: ledges.clip });
+  // snowfall: festive canvases draw behind (wallpaper layer) and in front of the snow canvas.
+  if (festive) festive.render();
   if (S.snapshot) { debugSnapshot(S.snapshot); S.snapshot = null; }
 
   // stats / fps
@@ -463,6 +482,8 @@ function frame(ts) {
   // go to sleep when there is nothing left to draw and nothing on its way
   if (!anythingVisible() && targetIntensity() <= 0) {
     renderer.render({ windows: [], roofs: [], ground: ledges.ground, plows: [], P, frost: 0, time: S.time, clip: ledges.clip });
+    // snowfall: clear the festive canvases before sleeping so no frame is left behind.
+    if (festive) festive.render();
     S.running = false;
     if (!S.active) api.hideMe();
   }
@@ -535,13 +556,21 @@ async function boot() {
   });
   window.addEventListener('resize', layout);
 
+  // snowfall: the Christmas layer starts after the overlay knows its display,
+  // and is driven by the existing frame loop from here on.
+  festive = createFestiveLayer({ api, S, getLedges: () => ledges, wake: start });
+  await festive.init();
+  festive.layout();
+
   // debugging hook (DevTools): window.__frost
   window.__frost = {
     S, ledges, P, get plows() { return plows; }, command: onCommand,
+    get festive() { return festive; },
     // deterministic fast-forward for visual testing (works even when rAF is throttled)
     advance(seconds, dt = 1 / 60) {
       for (let t = 0; t < seconds; t += dt) step(dt);
       renderer.render({ windows: ledges.windows, roofs: ledges.list, ground: ledges.ground, plows, P, frost: S.frost, time: S.time, clip: ledges.clip });
+      if (festive) festive.render();
       return { n: P.n, roofs: ledges.list.map((r) => +(r.peak || 0).toFixed(1)), ground: +(ledges.ground.peak || 0).toFixed(1), plows: plows.length };
     },
   };

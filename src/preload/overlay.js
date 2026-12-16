@@ -61,6 +61,16 @@ function cursor() {
 
 const CHANNELS = new Set(['overlay:command', 'overlay:settings', 'overlay:idle', 'overlay:display']);
 
+// snowfall: fixed festive bridge. The renderer can only report a capture intent
+// from a closed set of states and reason codes; main holds the actual lease and
+// decides every `setIgnoreMouseEvents` change.
+const CAPTURE_TYPES = new Set(['', 'interaction', 'placement']);
+const CAPTURE_REASONS = new Set([
+  '', 'mouseup', 'left-target', 'right-click', 'session-end', 'session-timeout', 'mode-off',
+  'snow-paused', 'overlay-hidden', 'display-gone', 'screen-change', 'suspend', 'renderer-gone',
+  'quit', 'timeout',
+]);
+
 contextBridge.exposeInMainWorld('frost', {
   platform: process.platform,
   nativeOk: !native.error,
@@ -82,4 +92,20 @@ contextBridge.exposeInMainWorld('frost', {
   stats: (s) => ipcRenderer.send('overlay:stats', s),
   hideMe: () => ipcRenderer.send('overlay:hide-me'),
   snapshot: (file, dataUrl) => ipcRenderer.send('overlay:snapshot', file, dataUrl),
+  // snowfall: the Christmas layer talks to main only through these fixed calls.
+  festive: {
+    hello: () => ipcRenderer.invoke('festive:hello'),
+    capture: (payload) => {
+      const type = payload && CAPTURE_TYPES.has(payload.type) ? payload.type : '';
+      const reason = payload && CAPTURE_REASONS.has(payload.reason) ? payload.reason : '';
+      ipcRenderer.send('festive:capture', { active: !!(payload && payload.active), type, reason });
+    },
+    anchor: (payload) => ipcRenderer.invoke('festive:anchor', payload),
+    cancelPlacement: () => ipcRenderer.send('festive:cancel-placement'),
+    status: (payload) => ipcRenderer.send('festive:status', payload),
+    notice: (payload) => ipcRenderer.send('festive:notice', payload),
+    onCommand: (cb) => { ipcRenderer.on('festive:command', (_e, data) => cb(data)); },
+    onPlacement: (cb) => { ipcRenderer.on('festive:placement', (_e, data) => cb(data)); },
+    onCaptureRelease: (cb) => { ipcRenderer.on('festive:capture-release', (_e, data) => cb(data)); },
+  },
 });

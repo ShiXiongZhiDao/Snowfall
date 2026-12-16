@@ -120,8 +120,17 @@ test('localized messages fall back to English when a key is absent', () => {
 
 test('every dynamic key used by the panel resolves in every locale', () => {
   const styleIds = ['snowcap', 'lights', 'gift', 'cabin', 'frost', 'evergreen', 'candy', 'gingerbread'];
+  const presetIds = ['warm', 'colourful', 'redgold', 'iceblue', 'custom'];
+  const sizeIds = ['small', 'medium', 'large', 'huge'];
   const dynamicKeys = [
     ...styleIds.map((id) => `folderStyles.${id}`),
+    ...presetIds.map((id) => `festive.preset.${id}`),
+    ...sizeIds.map((id) => `festive.size.${id}`),
+    'festive.placement.hint', 'festive.placement.treeHint', 'festive.placement.remaining', 'festive.placement.cancel',
+    'festive.status.santaFlying', 'festive.status.paused', 'festive.status.off',
+    'festive.notice.noSnow', 'festive.notice.snowballLimit', 'festive.notice.garlandLimit',
+    'festive.notice.treeLimit', 'festive.notice.giftLimit', 'festive.notice.santaInFlight', 'festive.notice.modeOff',
+    'festive.notice.snowPaused', 'festive.notice.alreadyPlacing', 'festive.notice.tooFewAnchors',
     'levels.snowfall.off', 'levels.snowfall.flurries', 'levels.snowfall.steady', 'levels.snowfall.heavy', 'levels.snowfall.whiteout',
     'levels.accumulation.slow', 'levels.accumulation.natural', 'levels.accumulation.fast', 'levels.accumulation.avalanche',
     'levels.wind.calm', 'levels.wind.breezy', 'levels.wind.gusty', 'levels.wind.stormy',

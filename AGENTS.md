@@ -18,6 +18,7 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 - The Frostline repository, `about.origin` attribution, README provenance notes, package author/homepage/repository/copyright, and hidden upstream-internal strings (`.frostline-*` temp folder icon names, overlay title, dev log prefix and dev command filename) are not part of the identity switch.
 - Snowfall-only files belong under Snowfall-owned locations: `src/snowfall/`, `scripts/snowfall/`, `tests/snowfall/`, `.github/workflows/`, `.githooks/`, `.gitattributes`, and this file.
 - Do not modify the snow engine, renderer, window detection, folder icon service or other upstream core files. When a seam in an upstream UI file is unavoidable, keep the diff minimal, mark it clearly and add the path to the allowlist.
+- The Christmas-mode overlay seam is limited to [`src/overlay/app.js`](src/overlay/app.js) and [`src/preload/overlay.js`](src/preload/overlay.js). Every festive hook there carries an explicit `snowfall:` marker and only forwards init/layout/step/render/commands; all festive logic stays in `src/snowfall/festive/`. `src/overlay/engine/` and `src/overlay/index.html` stay protected.
 - Every modified upstream file must be listed in [`scripts/snowfall/upstream-boundary.json`](scripts/snowfall/upstream-boundary.json) and recorded in the private upstream patch log before release. A change outside the allowlist or a deletion of an upstream file fails `npm run check:upstream`.
 - Snowfall's existing user configuration must be preserved within its own identity. Add new preferences in a separate file or in a backward-compatible way; never read or migrate Frostline user data.
 - Do not bulk-reformat or move upstream files. Prefer merge commits over rebasing shared history.
@@ -30,6 +31,16 @@ This is the public product repository for Snowfall (雪落), a downstream editio
 - The only translated copy allowed to name Frostline is the dedicated `about.origin` upstream-attribution sentence. Every other user-facing value keeps Snowfall/雪落 as the display brand.
 - The default locale follows the system language; a manual choice takes priority and is stored separately from snow settings. Switching must not require a restart.
 - New UI text must be added to every supported locale and to the internal translation matrix before release.
+
+## Christmas mode
+
+- All festive code lives in `src/snowfall/festive/`; `src/overlay/engine/`, `src/native/` and `src/shared/defaults.js` stay read-only.
+- Snowballs, snowmen, garlands and gifts read and return real snow only through the existing `Roof`/`Ledges` surface API (`heightAt`, `surfaceY`, `scoop`, `deposit`). Never rewrite upstream snow arrays and never invent a second snow source.
+- Clearing snow or closing the mode discards snow mass; mass is returned to a drift only when a thrown object shatters on a real surface.
+- `setIgnoreMouseEvents` is decided in the main process by the capture lease; renderers only report intent from a closed set of states and reason codes. Every lease has a hard timeout and is dropped on suspend, display change, renderer loss and mode/snow changes.
+- The capture lease, the app-wide placement session and `snowfall-christmas.json` preferences are the only state shared between displays; each overlay owns its own scene and never persists scene objects.
+- Mode is off by default, switched only by the user, and never enabled by date. There is one user-visible Christmas switch: no per-feature toggles, no "build a snowman" button and no separate "clear garlands" action.
+- Garland colours are four presets plus one custom colour. A garland keeps the colours it was created with and never crosses displays.
 
 ## About and support
 
