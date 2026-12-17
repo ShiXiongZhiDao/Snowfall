@@ -23,7 +23,32 @@
   },
   "bento": {
     "close": "關閉",
-    "heroKicker": "天氣 · 隨時待命",
+    "hero": {
+      "kicker": {
+        "off": "天氣 · 雪落已關",
+        "snoozed": "天氣 · 暫停中",
+        "blizzard": "天氣 · 暴風雪來襲",
+        "heavy": "天氣 · 大雪紛飛",
+        "light": "天氣 · 小雪飄落",
+        "calm": "天氣 · 清冷安靜"
+      },
+      "title": {
+        "off": "雪落已關閉",
+        "snoozed": "雪落暫停中",
+        "blizzard": "暴風雪來了",
+        "heavy": "大雪紛飛",
+        "light": "小雪飄落",
+        "calm": "天氣隨時待命"
+      },
+      "subtitle": {
+        "off": "點一下重新開啟降雪",
+        "snoozed": "點一下恢復降雪",
+        "blizzard": "20 秒暴風雪 · 再點繼續疊加",
+        "heavy": "點一下，把桌面埋起來",
+        "light": "點一下，來場 20 秒暴風雪",
+        "calm": "點一下，來場 20 秒暴風雪"
+      }
+    },
     "dock": {
       "bury": "埋桌面",
       "plow": "派鏟車",
@@ -175,6 +200,28 @@
     "languageEn": "English",
     "launchAtLogin": "開機時啟動",
     "launchAtLoginHint": "讓每一天都有雪"
+  },
+  "shortcuts": {
+    "title": "快速鍵",
+    "hint": "全域生效；雪落留在系統匣時也能使用",
+    "reset": "恢復預設",
+    "record": "錄製",
+    "cancel": "取消",
+    "clear": "清除",
+    "recording": "請按下組合鍵…",
+    "unset": "未設定",
+    "taken": "被其他程式佔用",
+    "conflict": "已分配給「{action}」",
+    "invalid": "需包含 Ctrl/Cmd、Alt 或 Shift 加另一個按鍵",
+    "action": {
+      "togglePanel": "開啟 / 關閉面板",
+      "toggleSnow": "降雪總開關",
+      "bury": "下暴風雪",
+      "plow": "派出鏟雪車",
+      "clear": "清除積雪",
+      "snooze": "暫停 / 恢復降雪",
+      "santa": "派出聖誕老人"
+    }
   },
   "folders": {
     "introTitle": "裝扮你的資料夾",

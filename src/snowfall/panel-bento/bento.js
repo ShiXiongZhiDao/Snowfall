@@ -14,6 +14,8 @@
 // The shell only receives the `bento` class after the board is built, so any
 // failure here leaves the untouched dark panel fully usable.
 
+import * as heroStateNs from './hero-state.js';
+
 (() => {
   const api = window.frost;
   const shell = document.querySelector('#shell');
@@ -25,6 +27,7 @@
   const brand = document.querySelector('.brand');
   if (!api || !shell || !views || !tabs || !chips || !foot || !header || !brand) return;
 
+  const Hero = globalThis.SnowfallHeroState || heroStateNs;
   const t = (key, params) => api.i18n.t(key, params);
   const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -126,20 +129,75 @@
 
   const spotText = document.createElement('span');
   spotText.className = 'bt-text';
+  const spotKicker = document.createElement('span');
+  spotKicker.className = 'bt-k';
   const spotLabel = document.createElement('b');
-  spotLabel.dataset.i18n = 'panel.weather.buryTitle';
-  spotLabel.textContent = t('panel.weather.buryTitle');
   const spotHint = document.createElement('small');
-  spotHint.dataset.i18n = 'panel.weather.burySubtitle';
-  spotHint.textContent = t('panel.weather.burySubtitle');
-  const HERO_KICKER = 'bento.heroKicker';
-  spotText.append(labelEl(HERO_KICKER));
-  spotText.append(spotLabel);
-  spotText.append(spotHint);
+  spotText.append(spotKicker, spotLabel, spotHint);
 
   const spotBadge = document.createElement('span');
   spotBadge.className = 'bt-badge';
-  spotBadge.appendChild(iconEl('#i-cloud'));
+  const spotIcon = iconEl('#i-flake');
+  spotBadge.appendChild(spotIcon);
+
+  // The six states of the weather card: copy and icon are set by applyHero()
+  // from the shared hero-state rules, so no data-i18n attribute stays behind.
+  const HERO_ICON = {
+    off: '#i-moon',
+    snoozed: '#i-moon',
+    blizzard: '#i-storm',
+    heavy: '#i-cloud',
+    light: '#i-snow',
+    calm: '#i-flake',
+  };
+  let heroStateName = 'calm';
+  let heroEnabled = true;
+  let heroSnoozedUntil = 0;
+  let heroBuryUntil = 0;
+  let heroFlakes = 0;
+  let heroSwapTimer = null;
+  const HERO_FADE_MS = 160;
+
+  function paintHeroCopy() {
+    const key = (part) => `bento.hero.${part}.${heroStateName}`;
+    spotKicker.textContent = t(key('kicker'));
+    spotLabel.textContent = t(key('title'));
+    spotHint.textContent = t(key('subtitle'));
+  }
+
+  function paintHeroIdentity() {
+    const use = spotIcon.querySelector('use');
+    const href = HERO_ICON[heroStateName] || HERO_ICON.calm;
+    if (use) use.setAttribute('href', href);
+    paintHeroCopy();
+  }
+
+  function applyHero(next) {
+    const changed = !!next && next !== heroStateName;
+    if (!changed) {
+      // The periodic refresh only keeps copy/icon in step; it never replays the fade.
+      if (heroSwapTimer === null) paintHeroIdentity();
+      return;
+    }
+    heroStateName = next;
+    // The card colours start easing toward the new state at once, while the
+    // old copy and icon fade out before the new ones fade back in.
+    spot.dataset.state = heroStateName;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      if (heroSwapTimer !== null) { clearTimeout(heroSwapTimer); heroSwapTimer = null; }
+      spot.classList.remove('hero-fading');
+      paintHeroIdentity();
+      return;
+    }
+    spot.classList.add('hero-fading');
+    if (heroSwapTimer !== null) clearTimeout(heroSwapTimer);
+    heroSwapTimer = setTimeout(() => {
+      heroSwapTimer = null;
+      paintHeroIdentity();
+      spot.classList.remove('hero-fading');
+    }, HERO_FADE_MS);
+  }
 
   // The snow-line is decorative, so it is hidden from assistive tech; it renders
   // the recent drift depth so the spotlight has a live texture, not a fake curve.
@@ -241,7 +299,7 @@
   closeBtn.className = 'bento-close';
   closeBtn.dataset.i18nAriaLabel = 'bento.close';
   closeBtn.setAttribute('aria-label', t('bento.close'));
-  closeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l16 16M22 6L6 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  closeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   bar.append(grab, sheetTitle, closeBtn);
 
   sheet.append(bar, views, foot);
@@ -339,7 +397,21 @@
     return button;
   };
 
-  proxy('bury', 'bury');
+  // The spotlight is the weather card: its tap follows the state (off wakes the
+  // switch, snoozed resumes, otherwise it starts a blizzard).
+  spot.addEventListener('click', () => {
+    const action = Hero.heroAction(Hero.heroState(heroFacts()));
+    if (action === 'enable') {
+      if (enabledSwitch) enabledSwitch.click();
+    } else if (action === 'wake') {
+      const wakeBtn = $('#wake', shell);
+      if (wakeBtn) wakeBtn.click();
+      else api.action('wake');
+    } else {
+      const source = $('[data-act="bury"]', shell);
+      if (source) source.click();
+    }
+  });
   proxy('plow', 'plow');
   proxy('clear', 'clear');
 
@@ -353,7 +425,13 @@
     if (options) options.classList.add('open');
   });
 
-  $(`[data-tile="christmas"]`, grid).addEventListener('click', () => openSheet('christmas'));
+  // The Christmas tile is the mode switch itself: a tap toggles the same hidden
+  // checkbox the Christmas view uses. The garland tile still opens the full
+  // Christmas sheet.
+  $(`[data-tile="christmas"]`, grid).addEventListener('click', () => {
+    const toggle = $('#festive-enabled', shell);
+    if (toggle) toggle.click();
+  });
   folders.addEventListener('click', () => openSheet('folders'));
   garland.addEventListener('click', () => openSheet('christmas'));
 
@@ -390,6 +468,32 @@
   // The status dot in front of the brand was removed with the rest of the
   // header chrome; the switch itself is the only on/off signal now.
   const enabledSwitch = $('#enabled', shell);
+  const flakesSource = $('#st-flakes', shell);
+
+  // ---------------------------------------------------------------- weather card
+  // The card follows the same facts the header status already uses: the switch,
+  // the snooze deadline, the running blizzard and the airborne flake count.
+  function heroFacts() {
+    return {
+      enabled: heroEnabled,
+      snoozedUntil: heroSnoozedUntil,
+      buryUntil: heroBuryUntil,
+      flakes: heroFlakes,
+      now: Date.now(),
+    };
+  }
+  function readFlakes() {
+    if (!flakesSource) return;
+    const raw = (flakesSource.textContent || '').trim();
+    if (!raw || raw === '—') return;
+    // The header formats large counts compactly ("1.2K"), so multiply back.
+    const compact = /^([\d.]+)\s*[kK]$/.exec(raw);
+    const value = compact ? Number(compact[1]) * 1000 : Number(raw.replace(/[^\d.]/g, ''));
+    if (Number.isFinite(value)) heroFlakes = value;
+  }
+  function refreshHero() {
+    applyHero(Hero.heroState(heroFacts()));
+  }
 
   // ---------------------------------------------------------------- live mirrors
   // Every reading follows the element that already owns it instead of polling
@@ -536,6 +640,7 @@
 
   watch(plowSource, mirrorPlow, { childList: true, characterData: true, subtree: true });
   watch(depthSource, mirrorDepth, { childList: true, characterData: true, subtree: true });
+  watch(flakesSource, () => { readFlakes(); refreshHero(); }, { childList: true, characterData: true, subtree: true });
   watch(festiveSwitch, mirrorChristmas, { attributes: true, attributeFilter: ['checked'] });
   watch(presetRow, mirrorGarland, { subtree: true, childList: true, attributeFilter: ['class'] });
   watch(sizeRow, mirrorGarland, { subtree: true, childList: true, attributeFilter: ['class'] });
@@ -548,9 +653,14 @@
   // data-i18n. Re-running every mirror once a new locale arrives fixes that.
   let lastLocale = api.i18n.locale();
   api.on('panel:state', (state) => {
-    snoozedUntil = state && state.runtime ? Number(state.runtime.snoozedUntil) || 0 : 0;
+    const runtime = state && state.runtime ? state.runtime : null;
+    snoozedUntil = runtime ? Number(runtime.snoozedUntil) || 0 : 0;
+    heroSnoozedUntil = snoozedUntil;
+    heroBuryUntil = runtime ? Number(runtime.buryUntil) || 0 : 0;
+    if (state && state.settings) heroEnabled = state.settings.enabled !== false;
     // setFestiveMode pushes the Christmas snapshot on this channel.
     if (state && state.festive) adoptFestive(state.festive);
+    refreshHero();
     const locale = api.i18n.locale();
     if (locale !== lastLocale) {
       lastLocale = locale;
@@ -560,6 +670,7 @@
       mirrorDepth();
       mirrorFolders();
       mirrorSnooze();
+      paintHeroCopy();
       // Re-translate the Christmas tile without re-reading its state, so a
       // locale switch never flips it to the wrong word.
       if (state && state.festive) adoptFestive(state.festive);
@@ -569,7 +680,12 @@
     mirrorSnooze();
   });
   mirrorSnooze();
-  setInterval(mirrorSnooze, 1000);
+  setInterval(() => {
+    mirrorSnooze();
+    // A snooze or blizzard can expire without a panel:state push.
+    refreshHero();
+  }, 1000);
+  refreshHero();
 
   // update/panel.js flags the hidden Settings tab; the dock mirrors the dot.
   const settingsTab = $('#tabs button[data-tab="settings"]', shell);

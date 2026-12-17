@@ -32,7 +32,6 @@ if (festive) {
     gifts: document.querySelector('#fc-gifts'),
   };
   let state = null;
-  let lastNotice = '';
 
   function presetColors(id, custom) {
     if (id === 'custom') return [custom || '#ffd9a3', custom || '#ffd9a3', custom || '#ffd9a3'];
@@ -208,8 +207,7 @@ if (festive) {
     button.addEventListener('click', async () => {
       const action = button.dataset.festive;
       try {
-        // A repeated request must be able to raise the same notice again.
-        lastNotice = '';
+        // Every request may raise its own notice, including a repeated one.
         const next = await festive.action(action);
         adopt(next);
         // snowfall: a garland or tree is placed on the desktop, and the panel
@@ -224,8 +222,7 @@ if (festive) {
 
   festive.onState((next) => adopt(next));
   festive.onNotice((payload) => {
-    if (!payload || payload.code === lastNotice) return;
-    lastNotice = payload.code;
+    if (!payload || !payload.code) return;
     notice(payload.code);
   });
   api.on('panel:state', (payload) => { if (payload && payload.festive) adopt(payload.festive); });

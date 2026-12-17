@@ -23,7 +23,32 @@
   },
   "bento": {
     "close": "Close",
-    "heroKicker": "Weather · ready when you are",
+    "hero": {
+      "kicker": {
+        "off": "Weather · snow off",
+        "snoozed": "Weather · snoozed",
+        "blizzard": "Weather · blizzard warning",
+        "heavy": "Weather · heavy snow",
+        "light": "Weather · light snow",
+        "calm": "Weather · calm and clear"
+      },
+      "title": {
+        "off": "Snow is off",
+        "snoozed": "Snow is snoozed",
+        "blizzard": "Blizzard incoming",
+        "heavy": "Heavy snow",
+        "light": "Light snow",
+        "calm": "Ready when you are"
+      },
+      "subtitle": {
+        "off": "Tap to turn the snow back on",
+        "snoozed": "Tap to wake the snow",
+        "blizzard": "20-second storm · tap again to pile on",
+        "heavy": "Tap to bury my desktop",
+        "light": "Tap for a 20-second blizzard",
+        "calm": "Tap for a 20-second blizzard"
+      }
+    },
     "dock": {
       "bury": "Bury",
       "plow": "Send the plow",
@@ -175,6 +200,28 @@
     "languageEn": "English",
     "launchAtLogin": "Launch at login",
     "launchAtLoginHint": "Let it snow every day"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "hint": "Global; applies while Snowfall is in the tray",
+    "reset": "Restore defaults",
+    "record": "Record",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "recording": "Press keys…",
+    "unset": "Not set",
+    "taken": "In use by another app",
+    "conflict": "Already assigned to {action}",
+    "invalid": "Use Ctrl/Cmd, Alt or Shift plus another key",
+    "action": {
+      "togglePanel": "Open / close panel",
+      "toggleSnow": "Snow on / off",
+      "bury": "Blizzard",
+      "plow": "Send the plow",
+      "clear": "Clear snow",
+      "snooze": "Pause / resume snow",
+      "santa": "Send Santa"
+    }
   },
   "folders": {
     "introTitle": "Dress up your folders",

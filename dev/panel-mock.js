@@ -1,6 +1,6 @@
 window.frost = (() => {
   const settings = { enabled: true, snowfall: 0.42, accumulation: 0.5, wind: 0.3, plowIntervalMin: 60, idleBoost: true, idleOnly: false, idleThresholdMin: 2, backgroundSnow: true, frost: true, cursorInteraction: true, shakeToShed: true, quality: 'high', launchAtLogin: true };
-  const runtime = { active: true, enabled: true, snoozedUntil: 0, nextPlowAt: Date.now() + 42 * 60000 + 13000 };
+  const runtime = { active: true, enabled: true, snoozedUntil: 0, nextPlowAt: Date.now() + 42 * 60000 + 13000, buryUntil: 0 };
   const folders = [{ path: '/Users/you/Pictures/Photos 2026', name: 'Photos 2026', styleId: 'snowcap', appliedAt: 3, exists: true }, { path: '/Users/you/Documents/Gifts', name: 'Gifts', styleId: 'gift', appliedAt: 2, exists: true }, { path: '/Users/you/Desktop/Cabin trip', name: 'Cabin trip', styleId: 'cabin', appliedAt: 1, exists: true }];
   const params = new URLSearchParams(location.search);
   const platform = params.get('platform') || 'darwin';
@@ -25,6 +25,8 @@ window.frost = (() => {
     '/src/snowfall/i18n/constants.js',
     '/src/snowfall/i18n/locale.js',
     '/src/snowfall/i18n/translator.js',
+    '/src/snowfall/shortcuts/constants.js',
+    '/src/snowfall/shortcuts/accelerator.js',
   ].reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve());
 
   function languageState() { return { preference, locale }; }
@@ -55,6 +57,7 @@ window.frost = (() => {
     preference = window.SnowfallI18nConstants.LANGUAGE_PREFERENCES.includes(requested) ? requested : 'system';
     locale = resolvePreferredLocale();
     rebuildTranslator();
+    shortcutState = buildShortcutState();
   });
 
   const requestedUpdate = params.get('update') || 'idle';
@@ -92,6 +95,26 @@ window.frost = (() => {
   };
   const updateListeners = [];
   const updateSettingsListeners = [];
+  const shortcutListeners = [];
+  let shortcutState = null;
+  // snowfall: the preview reuses the shared shortcut contract and display helper
+  // instead of keeping its own copy of the default bindings.
+  function buildShortcutState() {
+    const { SHORTCUT_ACTIONS, DEFAULT_SHORTCUTS } = window.SnowfallShortcutConstants;
+    const { displayAccelerator } = window.SnowfallShortcutAccelerator;
+    return {
+      platform,
+      suspended: false,
+      actions: SHORTCUT_ACTIONS.map((id) => {
+        const accelerator = DEFAULT_SHORTCUTS[id];
+        return { id, accelerator, display: displayAccelerator(accelerator, platform), status: 'registered' };
+      }),
+    };
+  }
+  function cloneShortcutState() {
+    return { ...shortcutState, actions: shortcutState.actions.map((entry) => ({ ...entry })) };
+  }
+  function emitShortcuts() { for (const cb of shortcutListeners) cb(cloneShortcutState()); }
   function cloneUpdateState() {
     return {
       ...updateState,
@@ -116,6 +139,7 @@ window.frost = (() => {
       console.log('action', a, arg);
       if (a === 'snooze') { runtime.snoozedUntil = Date.now() + 3600000; broadcastState(); }
       if (a === 'wake') { runtime.snoozedUntil = 0; broadcastState(); }
+      if (a === 'bury') { runtime.buryUntil = Date.now() + 22000; broadcastState(); }
     },
     hide: () => {},
     quit: () => {},
@@ -189,6 +213,52 @@ window.frost = (() => {
       openSettings: () => { for (const cb of updateSettingsListeners) cb(); },
       onState: (cb) => { updateListeners.push(cb); },
       onOpenSettings: (cb) => { updateSettingsListeners.push(cb); },
+    },
+    shortcuts: {
+      getState: async () => { await ready; return cloneShortcutState(); },
+      set: async (action, accelerator) => {
+        await ready;
+        const entry = shortcutState.actions.find((item) => item.id === action);
+        if (!entry) return { ok: false, reason: 'unknown-action', state: cloneShortcutState() };
+        const conflict = shortcutState.actions.find((item) => item.id !== action && item.accelerator === accelerator);
+        if (conflict) return { ok: false, reason: 'conflict', conflictWith: conflict.id, state: cloneShortcutState() };
+        entry.accelerator = accelerator;
+        entry.display = window.SnowfallShortcutAccelerator.displayAccelerator(accelerator, platform);
+        entry.status = entry.status === 'off' ? 'registered' : entry.status;
+        emitShortcuts();
+        return { ok: true, state: cloneShortcutState() };
+      },
+      clear: async (action) => {
+        await ready;
+        const entry = shortcutState.actions.find((item) => item.id === action);
+        if (entry) {
+          entry.accelerator = null;
+          entry.display = '';
+          entry.status = 'off';
+        }
+        emitShortcuts();
+        return { ok: true, state: cloneShortcutState() };
+      },
+      reset: async () => {
+        await ready;
+        const { DEFAULT_SHORTCUTS } = window.SnowfallShortcutConstants;
+        const { displayAccelerator } = window.SnowfallShortcutAccelerator;
+        for (const entry of shortcutState.actions) {
+          entry.accelerator = DEFAULT_SHORTCUTS[entry.id] || null;
+          entry.display = entry.accelerator ? displayAccelerator(entry.accelerator, platform) : '';
+          entry.status = entry.accelerator ? 'registered' : 'off';
+        }
+        emitShortcuts();
+        return { ok: true, state: cloneShortcutState() };
+      },
+      capture: async (active) => {
+        await ready;
+        shortcutState.suspended = !!active;
+        for (const entry of shortcutState.actions) entry.status = active ? 'off' : (entry.accelerator ? 'registered' : 'off');
+        emitShortcuts();
+        return cloneShortcutState();
+      },
+      onState: (cb) => { shortcutListeners.push(cb); },
     },
     folders: { list: async () => folders, choose: async () => [], apply: async () => [], restore: async (p) => ({ ok: true }), restoreAll: async () => [], pathForFile: () => null },
   };
