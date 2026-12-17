@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../snowfall/about/about.css">
 <link rel="stylesheet" href="../snowfall/update/update.css">
 <link rel="stylesheet" href="../snowfall/festive/festive.css">
+<link rel="stylesheet" href="../snowfall/shortcuts/shortcuts.css">
 <!-- snowfall: plan B board. Scoped to `.shell.bento`, which only appears once
      panel-bento/bento.js runs, so the dark panel below stays a live fallback. -->
 <link rel="stylesheet" href="../snowfall/panel-bento/bento.css">
@@ -40,6 +41,9 @@
       </g>
     </symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15.5A4.5 4.5 0 1 1 8 6.7 5.5 5.5 0 0 1 18.6 9 3.5 3.5 0 0 1 18 15.5Z"/><path d="M8 19h.01M12 18h.01M16 19h.01M10 21.5h.01M14 21.5h.01"/></g></symbol>
+    <!-- snowfall: weather-card state icons (light snow and blizzard). -->
+    <symbol id="i-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M10.2 5.6L12 3.8l1.8 1.8M10.2 18.4L12 20.2l1.8-1.8"/></g></symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14.5A4.5 4.5 0 1 1 8 5.7 5.5 5.5 0 0 1 18.6 8 3.5 3.5 0 0 1 18 14.5Z"/><path d="M8 17.2l-1.2 2.6M12 17.2l-1.2 2.6M16 17.2l-1.2 2.6M10.4 19.6l-.8 1.6M14.4 19.6l-.8 1.6"/></g></symbol>
     <symbol id="i-plow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15.5V9.5h7v6M9.5 15.5V7.2c0-.7.5-1.2 1.2-1.2h3.4c.5 0 .9.3 1.1.7l1.6 3.8v5"/><path d="M16.8 10.5h1.4M19.5 6.5c-.9 3-.9 6.5 0 10"/><circle cx="6" cy="17.3" r="2"/><circle cx="14.5" cy="17.3" r="2"/></g></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15.5l.8 2 2 .7-2 .8-.8 2-.7-2-2-.8 2-.7Z"/></g></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><path d="M15 4h3l-3 3.5h3"/></g></symbol>
@@ -237,6 +241,11 @@
       <div class="card toggles">
         <label class="toggle"><span><b data-i18n="settings.launchAtLogin">Launch at login</b><small data-i18n="settings.launchAtLoginHint">Let it snow every day</small></span><input type="checkbox" data-set="launchAtLogin"><i></i></label>
       </div>
+      <div class="card shortcuts-card" id="shortcuts-card">
+        <div class="lbl solo"><span data-i18n="shortcuts.title">Keyboard shortcuts</span><em data-i18n="shortcuts.hint">Global; applies while Snowfall is in the tray</em></div>
+        <ul class="shortcuts-list" id="shortcuts-list"></ul>
+        <button type="button" class="shortcuts-reset" id="shortcuts-reset" data-i18n="shortcuts.reset">Restore defaults</button>
+      </div>
       <div class="card update-card" data-update-card hidden>
         <h2 class="update-title" data-i18n="update.title">Software Update</h2>
         <p class="update-current" id="update-current" data-i18n-dynamic></p>
@@ -311,6 +320,7 @@
 <script type="module" src="../snowfall/about/panel.js"></script>
 <script type="module" src="../snowfall/update/panel.js"></script>
 <script type="module" src="../snowfall/festive/panel.js"></script>
+<script type="module" src="../snowfall/shortcuts/panel.js"></script>
 <!-- snowfall: plan B board, loaded last so every module above already wired its
      own controls; bento.js only proxies and re-parents them. -->
 <script type="module" src="../snowfall/panel-bento/bento.js"></script>

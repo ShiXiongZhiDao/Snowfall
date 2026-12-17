@@ -1,0 +1,199 @@
+/* snowfall: styles for the Snowfall-owned shortcuts card in Settings. */
+
+.shortcuts-card .lbl em {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+
+.shortcut-note {
+  flex: 0 0 100%;
+  text-align: right;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--gold);
+}
+
+.shortcut-note:empty {
+  display: none;
+}
+
+.shortcut-row.recording {
+  box-shadow: inset 0 0 0 1px var(--ice);
+  background: rgba(159, 224, 255, 0.1);
+}
+
+.shortcut-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut-key {
+  flex: 0 0 auto;
+  max-width: 48%;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut-key.unset,
+.shortcut-key.taken {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.shortcut-key.taken {
+  color: var(--gold);
+}
+
+.shortcut-btn {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.4s var(--spring);
+}
+
+.shortcut-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+
+.shortcut-btn:active {
+  transform: scale(0.94);
+}
+
+.shortcut-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.shortcut-btn:focus-visible,
+.shortcuts-reset:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.shortcut-btn.on {
+  background: rgba(159, 224, 255, 0.18);
+  color: var(--text);
+}
+
+.shortcuts-reset {
+  width: 100%;
+  min-height: 28px;
+  margin-top: 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s var(--ease), transform 0.4s var(--spring);
+}
+
+.shortcuts-reset:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.shortcuts-reset:active {
+  transform: scale(0.97);
+}
+
+.shell.bento .shortcut-row {
+  background: #f7fafc;
+  box-shadow: inset 0 0 0 1px #e3eaf1;
+}
+
+.shell.bento .shortcut-row.recording {
+  background: #eef8f5;
+  box-shadow: inset 0 0 0 1px #1f8a6f;
+}
+
+.shell.bento .shortcut-name {
+  color: #22303c;
+}
+
+.shell.bento .shortcut-key {
+  background: #eef2f6;
+  box-shadow: inset 0 0 0 1px #e3eaf1;
+  color: #22303c;
+}
+
+.shell.bento .shortcut-key.unset {
+  color: #6e8091;
+}
+
+.shell.bento .shortcut-key.taken {
+  color: #b3261e;
+}
+
+.shell.bento .shortcut-note {
+  color: #b3261e;
+}
+
+.shell.bento .shortcut-btn {
+  background: #f2f6f9;
+  box-shadow: inset 0 0 0 1px #e6ecf2;
+  color: #5d6d7d;
+}
+
+.shell.bento .shortcut-btn:hover {
+  background: #e7eef4;
+  color: #16242f;
+}
+
+.shell.bento .shortcut-btn.on {
+  background: #e4f3ee;
+  color: #1f8a6f;
+}
+
+.shell.bento .shortcuts-reset {
+  background: #f2f6f9;
+  box-shadow: inset 0 0 0 1px #e6ecf2;
+  color: #22303c;
+}
+
+.shell.bento .shortcuts-reset:hover {
+  background: #e7eef4;
+}

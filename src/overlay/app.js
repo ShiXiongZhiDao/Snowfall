@@ -8,6 +8,8 @@ import { shapePlowDrift } from '../snowfall/plowing/smooth-drift.js';
 // snowfall: the Christmas layer lives entirely in src/snowfall/festive and only
 // reads the snow through the Ledges/Roof surface API.
 import { createFestiveLayer } from '../snowfall/festive/overlay-layer.js';
+// snowfall: each Bury stacks on the previous drift instead of hitting a fixed cap.
+import { nextStack, depthCaps, depositScale } from '../snowfall/weather/bury-stack.js';
 
 const api = window.frost;
 const canvas = document.getElementById('c');
@@ -20,7 +22,7 @@ const S = {
   intensity: 0,          // smoothed snowfall intensity
   intro: 7,              // seconds of welcome flurry
   bury: 0,               // seconds of blizzard left
-  buryLevel: 0,          // 0..1, raises how deep snow may get
+  buryLevel: 0,          // snowfall: stacked blizzards; raises how deep snow may get
   clearing: 0,           // seconds of melt-away left
   frost: 0,
   spawnAcc: [0, 0, 0],
@@ -198,7 +200,8 @@ function onCommand(c) {
       S.active = true;
       S.bury = 22;
       S.plowAt = 0;
-      S.buryLevel = 1;
+      // snowfall: let repeated blizzards pile on top of the existing drift.
+      S.buryLevel = nextStack(S.buryLevel, { clearing: S.clearing > 0 });
       S.clearing = 0;
       break;
     case 'clear':
@@ -261,8 +264,9 @@ function step(dt) {
   const topLimit = (menuBar > 4 && api.platform === 'darwin' ? menuBar - 9 : menuBar) - S.offY;
   const A = screenArea();
   const GH = A ? A.ground.y - A.top : S.H;
-  const maxWindow = 24 + 22 * S.buryLevel;
-  const maxGround = Math.min(GH * 0.08, 64) + (GH * 0.36 - Math.min(GH * 0.08, 64)) * S.buryLevel;
+  const caps = depthCaps(GH, S.buryLevel);
+  const maxWindow = caps.maxWindowSnow;
+  const maxGround = caps.maxGroundSnow;
   ledges.sync(raw, dt, {
     W: S.W, H: S.H, topLimit,
     radius: api.platform === 'win32' ? 8 : 12,
@@ -361,7 +365,9 @@ function step(dt) {
   if (S.bury > 0) {
     const g = ledges.ground;
     const ramp = Math.min(1, (22 - S.bury) / 4) * Math.min(1, S.bury / 2);
-    const total = dt * g.w * 11 * ramp;
+    // snowfall: a stacked blizzard drops proportionally more snow so the higher cap is reached.
+    const stackMul = depositScale(S.buryLevel);
+    const total = dt * g.w * 11 * ramp * stackMul;
     const drops = 24;
     for (let k2 = 0; k2 < drops; k2++) {
       const x = Math.random() * g.w;
@@ -370,7 +376,7 @@ function step(dt) {
     }
     for (const r of ledges.list) {
       if (r.maxH < 2.5) continue;
-      const m = dt * r.w * 0.75 * ramp;
+      const m = dt * r.w * 0.75 * ramp * stackMul;
       for (let k2 = 0; k2 < 3; k2++) {
         const lx = Math.random() * r.w;
         if (!ledges.occluded(r.x + lx, r.y - 2, r.z)) r.deposit(lx, m / 3, 10);
@@ -430,7 +436,8 @@ function step(dt) {
   // frost
   let frostTarget = 0;
   if (set.frost !== false && S.active) {
-    frostTarget = Math.max(idle * 0.85, S.bury > 0 ? 0.55 : S.buryLevel * 0.3);
+    // snowfall: stacked blizzards keep the corners frosted without exceeding full frost.
+    frostTarget = Math.max(idle * 0.85, S.bury > 0 ? 0.55 : Math.min(1, S.buryLevel * 0.3));
   }
   if (S.clearing > 0) frostTarget = 0;
   const fk = frostTarget > S.frost ? 1 - Math.exp(-dt / (S.bury > 0 ? 5 : 28)) : 1 - Math.exp(-dt / 1.4);

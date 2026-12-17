@@ -189,10 +189,171 @@ body.win .shell.bento {
   /* The snow-line hugs the bottom edge, so a deeper bottom inset nudges the
      text and the cloud badge up, clear of the curve. */
   padding: 10px 16px 92px;
-  background: linear-gradient(125deg, #dcecf7 0%, #e7f1fb 45%, #f7fafd 100%);
+  --spot-a: #dcecf7;
+  --spot-b: #e7f1fb;
+  --spot-c: #f7fafd;
+  background: linear-gradient(125deg, var(--spot-a) 0%, var(--spot-b) 45%, var(--spot-c) 100%);
   border-color: #cfe2f1;
 }
+
+/* Gradient colours animate through registered custom properties; a plain
+   transition on `background` cannot interpolate a gradient and used to snap. */
+@property --spot-a { syntax: '<color>'; inherits: false; initial-value: #dcecf7; }
+@property --spot-b { syntax: '<color>'; inherits: false; initial-value: #e7f1fb; }
+@property --spot-c { syntax: '<color>'; inherits: false; initial-value: #f7fafd; }
 .shell.bento .bento-tile.span2 { grid-column: span 2; }
+
+/* Weather card states: the whole card (surface, border, badge, icon, text,
+   snow-line) shifts together so the board reads the current weather at a glance.
+   Colours cross-fade unless the reader prefers reduced motion. */
+.shell.bento .bento-tile.spot {
+  transition:
+    --spot-a 0.7s ease-in-out,
+    --spot-b 0.7s ease-in-out,
+    --spot-c 0.7s ease-in-out,
+    border-color 0.7s ease-in-out,
+    box-shadow 0.7s ease-in-out,
+    transform 0.22s var(--ease);
+}
+.shell.bento .bento-tile.spot .bt-text b,
+.shell.bento .bento-tile.spot .bt-text small,
+.shell.bento .bento-tile.spot .bt-k,
+.shell.bento .bento-tile.spot .bt-badge,
+.shell.bento .bento-tile.spot .bt-spark,
+.shell.bento .bento-tile.spot .bt-badge svg {
+  transition: color 0.7s ease-in-out, background-color 0.7s ease-in-out, border-color 0.7s ease-in-out, opacity 0.7s ease-in-out, box-shadow 0.7s ease-in-out;
+}
+.shell.bento .bento-tile.spot .bt-spark path { stroke: #5fa7c9; transition: stroke 0.7s ease-in-out; }
+
+/* When the state flips, copy and icon fade out briefly, swap, then fade back in
+   (bento.js toggles .hero-fading). The slow ease keeps the switch calm. */
+.shell.bento .bento-tile.spot .bt-text b,
+.shell.bento .bento-tile.spot .bt-text small,
+.shell.bento .bento-tile.spot .bt-k,
+.shell.bento .bento-tile.spot .bt-badge svg {
+  transition:
+    color 0.7s ease-in-out,
+    opacity 0.55s ease-in-out,
+    transform 0.55s ease-in-out;
+}
+.shell.bento .bento-tile.spot.hero-fading .bt-text b,
+.shell.bento .bento-tile.spot.hero-fading .bt-text small,
+.shell.bento .bento-tile.spot.hero-fading .bt-k,
+.shell.bento .bento-tile.spot.hero-fading .bt-badge svg {
+  opacity: 0;
+  transition:
+    color 0.7s ease-in-out,
+    opacity 0.16s ease-in-out,
+    transform 0.16s ease-in-out;
+}
+.shell.bento .bento-tile.spot.hero-fading .bt-badge svg { transform: scale(0.94); }
+
+/* calm: quiet grey-blue */
+.shell.bento .bento-tile.spot[data-state="calm"] {
+  --spot-a: #e4ebf1;
+  --spot-b: #eef3f7;
+  --spot-c: #f7fafc;
+  border-color: #d5e0e9;
+}
+.shell.bento .bento-tile.spot[data-state="calm"] .bt-text b { color: #1d3446; }
+.shell.bento .bento-tile.spot[data-state="calm"] .bt-text small { color: #5f7a8d; }
+.shell.bento .bento-tile.spot[data-state="calm"] .bt-k { color: #5a7488; }
+.shell.bento .bento-tile.spot[data-state="calm"] .bt-badge { color: #557a93; }
+.shell.bento .bento-tile.spot[data-state="calm"] .bt-spark path { stroke: #7fa2b8; }
+
+/* light: light sky blue */
+.shell.bento .bento-tile.spot[data-state="light"] {
+  --spot-a: #dceefb;
+  --spot-b: #e9f5fe;
+  --spot-c: #f7fbff;
+  border-color: #c9e1f2;
+}
+.shell.bento .bento-tile.spot[data-state="light"] .bt-text b { color: #123a55; }
+.shell.bento .bento-tile.spot[data-state="light"] .bt-text small { color: #4f7e9c; }
+.shell.bento .bento-tile.spot[data-state="light"] .bt-k { color: #457492; }
+.shell.bento .bento-tile.spot[data-state="light"] .bt-badge { color: #2a7aa8; }
+.shell.bento .bento-tile.spot[data-state="light"] .bt-spark path { stroke: #5aa6d1; }
+
+/* heavy: deeper cold blue */
+.shell.bento .bento-tile.spot[data-state="heavy"] {
+  --spot-a: #c4dcf1;
+  --spot-b: #d9e9f8;
+  --spot-c: #edf5fc;
+  border-color: #b2d1ea;
+}
+.shell.bento .bento-tile.spot[data-state="heavy"] .bt-text b { color: #0e2d45; }
+.shell.bento .bento-tile.spot[data-state="heavy"] .bt-text small { color: #3d6a87; }
+.shell.bento .bento-tile.spot[data-state="heavy"] .bt-k { color: #35637f; }
+.shell.bento .bento-tile.spot[data-state="heavy"] .bt-badge { color: #1e648c; background: rgba(255, 255, 255, 0.8); }
+.shell.bento .bento-tile.spot[data-state="heavy"] .bt-spark path { stroke: #3f8bb8; }
+
+/* blizzard: the one dark card on the weather row, so a storm stands out */
+.shell.bento .bento-tile.spot[data-state="blizzard"] {
+  --spot-a: #14304d;
+  --spot-b: #1d486e;
+  --spot-c: #2a5f8c;
+  border-color: #3d76a3;
+  box-shadow: 0 8px 22px rgba(14, 40, 66, 0.32);
+}
+.shell.bento .bento-tile.spot[data-state="blizzard"]:hover {
+  border-color: #5a96c4;
+  box-shadow: 0 10px 26px rgba(14, 40, 66, 0.38);
+}
+.shell.bento .bento-tile.spot[data-state="blizzard"] .bt-text b { color: #f1f8ff; }
+.shell.bento .bento-tile.spot[data-state="blizzard"] .bt-text small { color: #b6d3ea; }
+.shell.bento .bento-tile.spot[data-state="blizzard"] .bt-k { color: #9fc3de; }
+.shell.bento .bento-tile.spot[data-state="blizzard"] .bt-badge {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #d6efff;
+  box-shadow: 0 4px 14px rgba(6, 22, 38, 0.36);
+  animation: bt-storm-pulse 2.4s ease-in-out infinite;
+}
+.shell.bento .bento-tile.spot[data-state="blizzard"] .bt-spark { opacity: 0.85; }
+.shell.bento .bento-tile.spot[data-state="blizzard"] .bt-spark path { stroke: #9fd9ff; }
+
+@keyframes bt-storm-pulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(6, 22, 38, 0.36), 0 0 0 0 rgba(159, 217, 255, 0.3); }
+  50% { box-shadow: 0 4px 16px rgba(6, 22, 38, 0.42), 0 4px 18px 6px rgba(159, 217, 255, 0.08); }
+}
+
+/* snoozed: muted grey-violet */
+.shell.bento .bento-tile.spot[data-state="snoozed"] {
+  --spot-a: #e7e4f0;
+  --spot-b: #f0eef7;
+  --spot-c: #f9f8fc;
+  border-color: #d8d3e6;
+}
+.shell.bento .bento-tile.spot[data-state="snoozed"] .bt-text b { color: #352f4d; }
+.shell.bento .bento-tile.spot[data-state="snoozed"] .bt-text small { color: #6d6489; }
+.shell.bento .bento-tile.spot[data-state="snoozed"] .bt-k { color: #665d82; }
+.shell.bento .bento-tile.spot[data-state="snoozed"] .bt-badge { color: #7a6fa8; }
+.shell.bento .bento-tile.spot[data-state="snoozed"] .bt-spark { opacity: 0.35; }
+
+/* off: pale neutral grey */
+.shell.bento .bento-tile.spot[data-state="off"] {
+  --spot-a: #eceff2;
+  --spot-b: #f3f5f7;
+  --spot-c: #fafbfc;
+  border-color: #dfe4e9;
+}
+.shell.bento .bento-tile.spot[data-state="off"] .bt-text b { color: #4a5763; }
+.shell.bento .bento-tile.spot[data-state="off"] .bt-text small { color: #8a97a3; }
+.shell.bento .bento-tile.spot[data-state="off"] .bt-k { color: #84919d; }
+.shell.bento .bento-tile.spot[data-state="off"] .bt-badge { color: #93a0ac; }
+.shell.bento .bento-tile.spot[data-state="off"] .bt-spark { opacity: 0.3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell.bento .bento-tile.spot,
+  .shell.bento .bento-tile.spot .bt-text b,
+  .shell.bento .bento-tile.spot .bt-text small,
+  .shell.bento .bento-tile.spot .bt-k,
+  .shell.bento .bento-tile.spot .bt-badge,
+  .shell.bento .bento-tile.spot .bt-badge svg,
+  .shell.bento .bento-tile.spot .bt-spark,
+  .shell.bento .bento-tile.spot .bt-spark path { transition: none; }
+  .shell.bento .bento-tile.spot[data-state="blizzard"] .bt-badge { animation: none; }
+}
 
 .shell.bento .bt-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .shell.bento .bt-text b {

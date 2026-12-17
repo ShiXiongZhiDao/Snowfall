@@ -24,7 +24,7 @@ The tray icon's right-click menu mirrors the common actions: *Open Snowfall…*,
 ## 3. Weather tab: snow, the plow and snooze
 
 - **Master switch:** use the switch at the top of the panel (or *Snow enabled* in the tray menu) to turn snow on or off.
-- ***Bury my desktop*** — starts a 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows in the corners; the plows then clear the scene. If the snow was snoozed, it wakes first.
+- ***Bury my desktop*** — starts a 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows in the corners. Trigger it again to stack another blizzard onto the existing drift; a few storms in a row can bury the whole screen, and *Clear snow* resets the stack. If the snow was snoozed, it wakes first.
 - ***Send the plow*** — sends the plow across every ledge immediately. If the snow was snoozed, it wakes first.
 - ***Clear snow*** — melts the snow currently on every display.
 - ***Snooze*** — opens a sheet with *15 min*, *1 hour* and *Until tomorrow* (next morning). While snoozing, the sheet shows when the snow will return and offers *Wake up now*.
@@ -47,6 +47,20 @@ Choose *System*, *简体中文*, *繁體中文* or *English*. Changes apply imme
 - ***"Away" after*** — 1, 2 (default), 5 or 10 minutes.
 - ***Quality*** — *Ultra* (full refresh rate), *Balanced* (60 fps; default on Windows) or *Battery* (30 fps, lighter snow).
 - ***Launch at login*** (on by default) — starts Snowfall when you sign in.
+
+### Keyboard shortcuts
+
+*Settings → Keyboard shortcuts* binds seven actions to system-wide shortcuts that work while Snowfall sits in the tray:
+
+- **Open / close panel** (`Ctrl+Alt+Shift+P`, `Cmd` on macOS)
+- **Snow on / off** (`Ctrl+Alt+Shift+O`) — same as the top switch in the panel.
+- **Blizzard** (`Ctrl+Alt+Shift+B`)
+- **Send the plow** (`Ctrl+Alt+Shift+L`)
+- **Clear snow** (`Ctrl+Alt+Shift+C`)
+- **Pause / resume snow** (`Ctrl+Alt+Shift+S`) — pauses for one hour while snow is running, resumes immediately when already paused; does nothing while the master snow switch is off.
+- **Send Santa** (`Ctrl+Alt+Shift+G`) — subject to Christmas mode; a denied press is shown as a toast only while the panel is open.
+
+Click **Record** on a row and press a combination with Ctrl/Cmd, Alt or Shift plus another key (`Esc` cancels). Recording temporarily lifts every global shortcut so a new combination never triggers the old action. A combination already assigned to another action is rejected and names the owner; a combination held by the system or another app stays saved and is marked *In use by another app*. **Clear** unbinds one row; **Restore defaults** returns all seven.
 
 ## 5. Language switching
 
