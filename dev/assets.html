@@ -57,8 +57,9 @@ function trayWin(px) {
   const gr = g.createLinearGradient(0, 0, px, px);
   gr.addColorStop(0, '#7fd0ff'); gr.addColorStop(1, '#3d7bff');
   g.fillStyle = gr;
-  g.beginPath(); g.arc(px / 2, px / 2, px * 0.47, 0, Math.PI * 2); g.fill();
-  drawBrandMark(g, px / 2, px / 2, Math.round(px * 0.82), '#fff');
+  g.fillRect(0, 0, px, px);
+  // Mark viewBox is 1024 with the snowflake spanning ~784px; draw past the canvas so it fills the square.
+  drawBrandMark(g, px / 2, px / 2, Math.round(px * 1.24), '#fff');
   return c;
 }
 
