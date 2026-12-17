@@ -3,6 +3,8 @@ import { Renderer } from './engine/renderer.js';
 import { Ledges } from './engine/roofs.js';
 import { Particles, T } from './engine/particles.js';
 import { Plow } from './engine/plow.js';
+// snowfall: deep-drift shaping pass for the plow lives in Snowfall-owned code.
+import { shapePlowDrift } from '../snowfall/plowing/smooth-drift.js';
 // snowfall: the Christmas layer lives entirely in src/snowfall/festive and only
 // reads the snow through the Ledges/Roof surface API.
 import { createFestiveLayer } from '../snowfall/festive/overlay-layer.js';
@@ -243,8 +245,10 @@ function step(dt) {
   if (S.intro > 0) S.intro -= dt;
   if (S.bury > 0) {
     S.bury -= dt;
-    // after the storm: a few seconds to admire the drifts, then the plows roll in
-    if (S.bury <= 0) { S.plowAfterBury = false; S.plowAt = S.time + 6; }
+    // snowfall: a blizzard used to schedule a plow six seconds after the storm,
+    // which erased the drifts the user just asked for. The drifts now stay until
+    // the user sends the plow (or the regular interval comes around).
+    if (S.bury <= 0) S.plowAfterBury = false;
   }
   if (S.plowAt && S.time >= S.plowAt) { S.plowAt = 0; triggerPlows(true); }
 
@@ -414,7 +418,11 @@ function step(dt) {
   }
 
   // plows
-  for (const p of plows) p.update(dt, P, ledges);
+  // snowfall: after the plow's own update, shape the column ahead of the blade
+  // into a continuous ramp from the blade top to the untouched drift, so a snow
+  // bank far deeper than the truck is carved smoothly instead of left as a flat
+  // shelf with a vertical wall.
+  for (const p of plows) { p.update(dt, P, ledges); shapePlowDrift(p, dt, P, ledges); }
   if (plows.some((p) => p.done)) plows = plows.filter((p) => !p.done);
   // once the ground is plowed after a blizzard, let the max depth relax back
   if (S.buryLevel > 0 && S.bury <= 0 && ledges.ground.peak < 60 && !plows.length) S.buryLevel = Math.max(0, S.buryLevel - dt * 0.2);
