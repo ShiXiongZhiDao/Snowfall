@@ -70,4 +70,11 @@ npm test
 
 Run `npm run check:boundary:history` before a release or after any history-affecting operation. CI runs the same checks and scans the full public history. Do not bypass or weaken a check to make a change pass; fix the boundary or the translation instead.
 
+## Release workflow (maintainer decision, 2026-12-17 — keep as-is)
+
+- This is a small personal project. Do not reintroduce PR-only rules, required status-check gates on `main`, or manual Environment approval gates.
+- `main` allows direct pushes (only force-push and deletion are blocked). Push commits/merges to `main` directly; no PR and no waiting for `build` / `checks` are needed.
+- The `release` GitHub Environment has no required reviewer. Pushing a stable `vX.Y.Z` tag on pushed `main` triggers the release workflow, which runs the checks, tests, build, `electron-builder verify`, publish, and `update-feed` update automatically. Do not wait for or ask for a deployment approval.
+- Standard release: run local checks, commit to `main`, push `main`, create an annotated tag matching `package.json` on that pushed `main` commit, push the tag, then wait for the workflow to finish.
+
 Manual Windows checks (fresh Snowfall identity, installer, update check/download/install flow, DPI, multi-monitor, tray, dialogs and language switch) remain required before a release is tagged. Use a prior Snowfall NSIS build or a test feed for the update path; do not use or migrate old Frostline userData.
