@@ -1,14 +1,14 @@
 <p align="center"><img src="../assets/icon.png" alt="Snowfall icon" width="64" height="64"></p>
 <h1 align="center">Snowfall</h1>
 <p align="center"><em>Let Snow Fall on Your Desktop.</em></p>
-<p align="center">Real snow on every window. A little red plow comes to clear it.</p>
+<p align="center">Real snow on every window. A little red plow comes to clear it.<br>An optional Christmas mode adds snowballs, snowmen, garlands, Christmas trees, Santa and clickable gifts.</p>
 <p align="center">Free and open source · Runs on your machine · No account</p>
 
 <p align="center"><img src="plows.webp" alt="A made-up desktop after a blizzard: deep drifts along the bottom, snow on every window, and four snowplows at work" width="880"></p>
 
 ## 1. What Snowfall is
 
-Snowfall (雪落) is a free, open-source desktop snow app for Windows: snow lands on the top edge of every open window, piles into soft drifts that hang over the edge, and is cleared by a little red plow that drives along each ledge. It is not a looping video or a layer of stickers. The snow is simulated column by column against the outline of the windows on your screen, grows deeper over time, slides off rounded corners, gets flung away when you shake a window and can be brushed aside with the cursor.
+Snowfall (雪落) is a free, open-source desktop snow app for Windows: snow lands on the top edge of every open window, piles into soft drifts that hang over the edge, and is cleared by a little red plow that drives along each ledge. It is not a looping video or a layer of stickers. The snow is simulated column by column against the outline of the windows on your screen, grows deeper over time, slides off rounded corners, gets flung away when you shake a window and can be brushed aside with the cursor. An optional **Christmas mode** — off by default, switched on in one click — adds a local playground on top of that real snow; see section 6.
 
 It comes as one application — a quiet companion in the notification area with a panel and a snow layer on every display — and is distributed in two forms:
 
@@ -23,7 +23,7 @@ The desktop is where you spend the day looking at windows. Most "snow on your sc
 
 Frostline took the harder route: it reads the geometry of your open windows and simulates snow that really sits on them, with a red plow clearing each ledge. What it did not offer was a complete Chinese interface, a choice of Simplified or Traditional Chinese with instant switching, an author profile page, or an update path designed for the way Windows users download and install software.
 
-Snowfall exists to carry that snow engine forward as a maintained edition for Chinese- and English-speaking users, with its own name and identity, without pulling the snow physics away from upstream. The snow is still the product; the localization, update flow and public pages make it usable as a complete Windows application.
+Snowfall exists to carry that snow engine forward as a maintained edition for Chinese- and English-speaking users, with its own name and identity, without pulling the snow physics away from upstream. The snow is still the product; the localization, update flow and public pages make it usable as a complete Windows application. Snowfall also extends the core snow with its own optional, local Christmas mode, described in section 6.
 
 ## 3. Principles
 
@@ -44,14 +44,14 @@ Snowfall is a tray-resident application with one overlay per display and a singl
 | Part | Behaviour |
 | --- | --- |
 | Overlay | A transparent, click-through layer on every display draws the snow, plows and frost. It follows displays when they are plugged in, removed or resized. Open windows decide where snow settles. |
-| Tray icon | Click to open or hide the panel. The right-click menu holds *Open Snowfall…*, an update item when one is ready, *Bury my desktop*, *Trigger plow now*, *Clear snow now*, a *Snooze* submenu (15 minutes / 1 hour / Until tomorrow) or *Wake up (stop snoozing)*, a *Snow enabled* checkbox and *Quit Snowfall*. |
-| Panel header | The name, a live status line (current mood and deepest drift), the snow on/off switch, and three readouts: *Deepest drift* in centimetres, *Flakes in the air* and *Next plow* with a countdown or *Plowing!*. |
-| Tabs | *Weather* — snow, plow, blizzard, clear and snooze controls. *Folders* — winter folder styles. *Settings* — language, snow behaviour, quality, launch at login and software updates. *About* — author links, WeChat Official Account and support. |
-| Footer | Current version and *Quit Snowfall*. |
+| Tray icon | Click to open or hide the panel. The right-click menu holds *Open Snowfall…*, an update item when one is ready, *Bury my desktop*, *Trigger plow now*, *Clear snow now*, a *Snooze* submenu (15 minutes / 1 hour / Until tomorrow) or *Wake up (stop snoozing)*, a *Snow enabled* checkbox, a *Christmas mode* checkbox, *Send Santa* and *Quit Snowfall*. |
+| Panel board | The panel opens on a light bento board: a weather spotlight with a live snow line, then tiles for *Plow* (next run or *Plowing*), *Clear*, *Snooze*, *Christmas* (on/off), *Folders* (count dressed) and *Garland colours* (preset, size, twinkle and hung count). The snow on/off switch stays in the header. |
+| Views | *Weather*, *Folders*, *Christmas*, *Settings* and *About* open in a sliding bottom sheet with a title and close button. Tapping a tile or dock item opens the matching view; the dock holds *Bury*, *Send the plow* and *Settings & updates*, and the app mark opens *About*. |
+| Footer | The author's name and *About*; *Quit Snowfall* lives in the tray menu. |
 | Launch behaviour | On first run the panel opens once. After that the app starts quietly in the notification area. Launch at login is on by default and can be turned off. |
 | Single instance | Starting Snowfall again brings the existing panel forward instead of launching a second copy. |
 
-By default snow is **on**, launch at login is **on**, the plow interval is **60 minutes**, and the Windows quality level is **Balanced**. All of these can be changed in the panel.
+By default snow is **on**, launch at login is **on**, the plow interval is **60 minutes**, and the Windows quality level is **Balanced**. Christmas mode is **off** by default and has its own switch in the panel and tray menu. These can all be changed in the panel.
 
 ## 5. Snow, the plow and weather controls
 
@@ -59,9 +59,9 @@ By default snow is **on**, launch at login is **on**, the plow interval is **60 
 
 **Depth and time.** Snow gets deeper over time and builds faster while you are away. Frost creeps in from the screen corners after a while. Both the "away" boost and the frost can be switched off, and *"Away" after* decides how long "away" takes (1, 2, 5 or 10 minutes; 2 by default).
 
-**The plow.** A little red snowplow drives along every ledge on a schedule — every hour by default, adjustable from 15 minutes to 3 hours in the panel — or immediately when you press *Send the plow*. It pushes a real heap of snow, throws powder off the blade, puffs exhaust and shoves the pile over the end of the window, away from the windows below.
+**The plow.** A little red snowplow drives along every ledge on a schedule — every hour by default, adjustable from 15 minutes to 3 hours in the panel — or immediately when you press *Send the plow*. It pushes a real heap of snow, throws powder off the blade, puffs exhaust and shoves the pile over the end of the window, away from the windows below. Deep banks are shaped into a smooth ramp ahead of the blade instead of being sliced flat.
 
-**Bury my desktop.** A 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows over the corners. Then the plows roll in, with a big one for the ground.
+**Bury my desktop.** A 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows over the corners. The drifts stay until you send the plow or the regular interval arrives.
 
 **Play with it.** Swiping the cursor through snow on a ledge sends it flying, flinging a window throws its snow off, and flakes swirl around the cursor. Both interactions have their own switches in Settings.
 
@@ -77,7 +77,7 @@ By default snow is **on**, launch at login is **on**, the plow interval is **60 
 | *The plow comes every* | 15 minutes, 30 minutes, 45 minutes, 1 hour (default), 90 minutes, 2 hours or 3 hours. |
 | *Bury my desktop* | Starts the 20-second blizzard; wakes the snow first if it was snoozed. |
 | *Send the plow* | Sends a plow across every ledge now; wakes the snow first if it was snoozed. |
-| *Clear snow* | Melts the snow currently on every display. |
+| *Clear snow* | Melts the snow currently on every display; also removes snowballs and snowmen, while garlands, trees and gifts stay. |
 | *Snooze* | Opens the pause sheet: *15 min*, *1 hour*, *Until tomorrow*, or *Wake up now* while paused. |
 
 ### Settings tab switches
@@ -100,7 +100,76 @@ Everything is drawn by WebGL2 in one transparent, click-through layer per displa
 
 It runs at the display's refresh rate and goes to sleep when nothing needs drawing. The quality level trades detail for frame rate on slower machines. To place the snow, Snowfall reads only the position and size of open windows; it does not read their contents.
 
-## 6. Christmas folders
+## 6. Christmas mode
+
+Christmas mode is Snowfall's own optional festive layer on top of the real snow — a single switch that turns the desktop you already have into a playground. Roll snowballs out of real drifts and throw them, stack three into a snowman, string lights along your windows, plant and scale Christmas trees, and send Santa across every display to drop gifts you can click open. It is **off by default**, never turns itself on by date, and is switched on or off from the *Christmas* tab or the *Christmas mode* checkbox in the tray menu. Turning it on does not change how snow falls or piles up; snowballs, snowmen, garlands, trees and gifts read and return real snow only through the existing window-ledge and ground surfaces.
+
+<p align="center"><a href="christmas-mode.mp4"><img src="christmas-mode.webp" alt="Animated preview of Snowfall's Christmas mode: snow falls behind two lit Christmas trees and strings of garlands while Santa and his reindeer fly past with gifts, the blizzard buries the desktop and a red plow clears the drift" width="720"></a></p>
+<p align="center"><em>▶ Looping preview — click to play the 30-second demo with sound (MP4). Real app capture; the interface is shown in Simplified Chinese.</em></p>
+
+<p align="center"><em>Real app captures — the interface is in Simplified Chinese.</em></p>
+
+| Santa over the snowy desktop | Plows clearing the drifts |
+| --- | --- |
+| ![Santa and his reindeer flying past twinkling garlands and Christmas trees above snow-covered windows, with the Snowfall README open in Simplified Chinese](screenshot-snow.webp) | ![Red snowplows clearing deep drifts along window ledges and the screen bottom under Christmas garlands, with the Snowfall README open in Simplified Chinese](screenshot-plows.webp) |
+
+Each display owns its own scene of decorations. The input capture lease, one app-wide placement session and the preference file `snowfall-christmas.json` are the only Christmas state shared between displays. Scene objects are not saved: restarting the app starts with empty screens, while the mode switch, garland palette, custom colour, bulb size and twinkle setting are restored.
+
+### What you can do
+
+| Activity | Behaviour |
+| --- | --- |
+| *Make a snowball* | Scoops snow from the snowiest visible drift (a window ledge is preferred when it holds enough snow) and launches a snowball with a small arc. If the visible drifts do not hold enough snow, a notice says so. You can also hold on a real drift and drag to roll a snowball; rolling over snow eats real snow mass from that drift and grows the ball. Release normally to leave it on the surface, or release quickly to throw it. |
+| Snowball physics | Snowballs and snowmen collide like billiard balls: mass follows snow mass, so a big ball shoves a smaller one, and struck balls slide along their surface with friction until they stop or roll off an edge. A thrown snowball that hits a window or ground surface hard enough shatters; only a thrown object returns its snow mass to a real drift that way. |
+| Snowmen | Three aligned, supported snowballs that stay put for a moment stack into a snowman. There is no minimum size requirement; the snowman keeps the combined mass and counts toward the snowball cap. |
+| *Hang a garland* | Click the first anchor on a window ledge, the bottom ground edge or the desktop, Ctrl+click to add more anchors, then a plain click to finish. A garland needs at least two anchors and can hold up to eight; a placement session shows its anchor count and a 25-second countdown, and *Cancel* or right-click cancels it. Garlands sway gently, follow their host window, hide when it is minimised, and stay on the display where they were placed. |
+| *Place a tree* | Click once to plant a potted Christmas tree at a window, ground or desktop anchor. Drag a tree to move it; scroll while hovering over it to resize it (0.6× to 10×, in 1.1× steps; the scale is not saved). Brushing its crown with the cursor makes it sway. |
+| *Send Santa* | Sends one sleigh flight per display (one flight at a time per screen, about 10.5 seconds). Each flight drops six gifts spread across the flight. Gifts fall and land, then stay anchored until clicked; click a landed gift to open it. |
+| *Clear decorations* | Removes every decoration on every display (snowballs, snowmen, garlands, trees and gifts) and ends any Santa flight. The snow mass in cleared objects is discarded and is not returned to the drifts. |
+
+### Christmas tab controls
+
+| Control | Default | Effect |
+| --- | --- | --- |
+| *Christmas mode* | Off | The single switch for the whole mode. Turning it off clears every decoration on every display and ends any Santa flight. |
+| *Make a snowball*, *Hang a garland*, *Place a tree*, *Send Santa* | — | Start the activity. They are disabled while the mode is off or the snow is paused; *Send Santa* is also disabled while a flight is in progress. |
+| Garland colours | Colourful | Four presets — *Warm white*, *Colourful*, *Red & gold* and *Ice blue* — plus *Custom colour*. Each new garland keeps the colours it was created with; changing the preset affects later garlands. |
+| *Custom colour* | `#ffd9a3` | The single colour used by the *Custom* preset. |
+| *Bulb size* | Extra large | *Small*, *Medium*, *Large* or *Extra large*; applies to every garland, including existing ones. Bigger bulbs also get wider spacing so a string never turns into a solid band of light. |
+| *Twinkle* | On | Each bulb blinks in its own rhythm; applies to every garland. |
+| Status readout | — | Live counts of snowballs, snowmen, garlands, trees and gifts, plus the state of the mode (off, snow paused, or Santa flying). |
+| *Clear decorations* | — | Same as the activity above. |
+
+### Per-screen limits
+
+Every display has its own scene and its own caps. When an action would exceed a cap, a localized notice explains why instead of silently ignoring the click.
+
+| Object | Cap per screen |
+| --- | --- |
+| Snowballs | 48 (snowballs stacked into snowmen still count) |
+| Snowmen | 8 |
+| Garlands | 24, up to 8 anchors each |
+| Trees | 12 |
+| Gifts | 24 |
+| Santa flights | 1 at a time, 6 gifts per flight |
+
+### Cleaning up and pausing
+
+| Event | What happens to Christmas decorations |
+| --- | --- |
+| Snow paused (snooze or the snow switch turned off) | All decorations hide. Snowballs and snowmen are discarded; garlands, trees and gifts stay and reappear when the snow resumes. Any Santa flight ends. |
+| *Clear snow* | Snowballs and snowmen are removed with the snow; garlands, trees and gifts stay. |
+| *Clear decorations* or Christmas mode switched off | Every decoration on every display is removed and any Santa flight ends; snow mass in removed objects is discarded, not returned to drifts. |
+| Host window minimised or hidden | Decorations anchored to that window hide with it and return when it shows again. |
+| Host window closed | Objects attached to that window are removed; a garland anchored to it disappears as a whole. |
+| Display unplugged, machine suspended or resumed | Input capture and any active placement session are released; a removed display's scene goes away. |
+| App restart | Decorations are not saved; the mode switch, palette, custom colour, bulb size and twinkle setting are restored. |
+
+### Input and interaction boundary
+
+The snow and Christmas layers stay click-through for normal work. While the pointer is over an interactive decoration, while dragging, or during a garland placement session, the main process briefly lets that display capture mouse input so clicks and drags reach the decoration instead of the window underneath; only one display can capture at a time. Every capture has a hard timeout (10 seconds for an interaction, 25 seconds for a placement session) and is released on mouse-up, right-click, mode off, snow pause, display change, suspend or renderer loss. Christmas mode adds no account, no telemetry and no network requests.
+
+## 7. Christmas folders
 
 The *Folders* tab gives ordinary folders a winter icon. Pick one of eight styles, then drop folders into the area or choose them with the folder picker:
 
@@ -111,9 +180,9 @@ The *Folders* tab gives ordinary folders a winter icon. Pick one of eight styles
 | Frost | Evergreen |
 | Candy cane | Gingerbread |
 
-Snowfall backs up each folder's existing icon before changing it. The decorated folder appears under *Decorated* with its path; *Restore* puts one folder's original icon back and *Restore all* restores every decorated folder. On Windows the new look is applied through `desktop.ini` and a hidden icon file inside the folder, and the folder is marked read-only so Explorer picks up the icon; restoring removes Snowfall's files and returns the original look. Items that are not folders are skipped and reported. If a decorated folder was moved or deleted, the list marks it as missing, and *Restore* clears the record.
+Snowfall backs up each folder's existing icon before changing it. The decorated folder appears under *Decorated* with its path; *Restore* puts one folder's original icon back and *Restore all* restores every decorated folder. On Windows the new look is applied through `desktop.ini` and a hidden icon file inside the folder, and the folder is marked read-only so Explorer picks up the icon; restoring removes Snowfall's files and returns the original look. Items that are not folders are skipped and reported. Snowfall refreshes the Explorer view right after applying or restoring a style so the new icon does not stay stuck behind Explorer's cache. If a decorated folder was moved or deleted, the list marks it as missing, and *Restore* clears the record.
 
-## 7. Languages, About and support
+## 8. Languages, About and support
 
 ### Languages
 
@@ -131,14 +200,14 @@ Missing translation keys fall back through the `en-US` message bundle and finall
 
 ### About tab
 
-The fourth panel tab is the public face of the project:
+The fifth panel tab is the public face of the project:
 
 - **About the Author** — three fixed links opened in the system browser: *Official Website* (<https://shixiongzhidao.cn>), *GitHub* (<https://github.com/ShiXiongZhiDao/Snowfall>) and *Gitee* (<https://gitee.com/ShiXiongZhiDao/snowfall>). The renderer only sends a key; the main process owns the fixed destinations and rejects anything else.
 - **Follow WeChat Official Account** — opening the tab loads the Official Account banner for "ShiXiongZhiDao" from the public BrandAssets repository (GitHub raw image URL, with a Gitee raw fallback). If it cannot load, the card shows a hint to search for "ShiXiongZhiDao" in WeChat.
 - **Support the Author** — collapsed by default. Expanding it loads the Alipay and WeChat Pay QR codes from the same public repository. Supporting the author does not affect any feature. Each image has a short text fallback if it cannot load.
 - At the bottom: *Snowfall is based on Frostline and is maintained and extended by ShiXiongZhiDao.* This is the only place in the interface that names Frostline.
 
-## 8. Software updates
+## 9. Software updates
 
 In-app updates belong to the **Windows installed build**. Releases are stable versions (`vX.Y.Z`) only; there are no beta channels and no downgrades. Download and install always take separate, explicit clicks.
 
@@ -156,7 +225,7 @@ In-app updates belong to the **Windows installed build**. Releases are stable ve
 
 The update preference (automatic checks on or off, last check time) is stored in its own file, `snowfall-update.json`.
 
-## 9. Privacy and network
+## 10. Privacy and network
 
 Snowfall needs no account and runs without a network connection. It does not send telemetry and does not upload files.
 
@@ -176,13 +245,13 @@ No other feature uses the network. The About images are not bundled with the ins
 
 **Local data.** Snowfall keeps its settings, UI state, language preference, update preference and folder-icon backups in its own per-user application data folder. It uses its own identity and does not read or migrate old Frostline settings.
 
-## 10. Boundaries and disclaimers
+## 11. Boundaries and disclaimers
 
 **Platform.** The current official release is Windows 10/11 x64. The source retains macOS build configuration and macOS support comes from upstream Frostline, but Snowfall does not publish an official macOS package and does not claim an equivalent macOS release today.
 
 **Signatures.** The installer and executable are not Authenticode-signed, so SmartScreen or antivirus software may warn; only download from the official Releases page. Update manifests are signed and verified by the updater, but that is not the same as a Windows publisher signature.
 
-**Verification still in progress.** Windows 10, mixed display scaling and multi-monitor setups are still being verified more broadly across real machines. If something looks wrong in those environments, report it through the project pages in section 11.
+**Verification still in progress.** Windows 10, mixed display scaling and multi-monitor setups are still being verified more broadly across real machines. If something looks wrong in those environments, report it through the project pages in section 12.
 
 **Updates.** Automatic checks and in-app installs apply only to the Windows installed build. Portable builds update manually; macOS has no update entry. Only stable releases are offered.
 
@@ -192,7 +261,7 @@ No other feature uses the network. The About images are not bundled with the ins
 
 **No third-party audit.** Snowfall makes no claim of an independent security audit. These pages describe the behaviour of the shipped application, which is provided under the MIT license without warranty.
 
-## 11. Where to find it
+## 12. Where to find it
 
 Snowfall is released under the **MIT** license; the full text is in [LICENSE](../LICENSE). It is based on [Frostline](https://github.com/Yvsleyen00941/Frostline) by Yorben Vander Sleyen; the upstream copyright and permission notice are retained. Snowfall is maintained and extended by ShiXiongZhiDao.
 
@@ -202,6 +271,14 @@ Snowfall is released under the **MIT** license; the full text is in [LICENSE](..
 - Releases: <https://github.com/ShiXiongZhiDao/Snowfall/releases>
 
 Further reading: [README](../README.md) · [user guide](USER_GUIDE.en-US.md) · [简体中文产品介绍](PRODUCT.zh-CN.md) · [繁體中文產品介紹](PRODUCT.zh-TW.md)
+
+## 13. More from the author
+
+| Project | What it is |
+| --- | --- |
+| [FlipClock](https://github.com/ShiXiongZhiDao/FlipClock) | A mechanical split-flap clock for Windows that is also a real `.scr` screen saver, with custom themes, fonts and a tray-resident setup window. |
+| [PrivateVault](https://github.com/ShiXiongZhiDao/PrivateVault) | A local-first encrypted vault for files, photos and videos, with in-place previews and a portable single-file `.pvault` container. |
+| [ShiTab](https://github.com/ShiXiongZhiDao/ShiTab) | A privacy-first browser tab manager: stash a window's tabs into local groups, restore them in one click, and optionally sync through your own WebDAV folder. |
 
 ---
 

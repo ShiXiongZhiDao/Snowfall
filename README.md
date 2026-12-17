@@ -1,6 +1,7 @@
 <p align="center"><img src="assets/icon.png" alt="Snowfall icon" width="72" height="72"></p>
 <h1 align="center">Snowfall</h1>
 <p align="center"><em>Let Snow Fall on Your Desktop.</em></p>
+<p align="center"><strong>Real snow on every window · One-switch Christmas mode with snowballs, snowmen, garlands, Christmas trees, Santa and clickable gifts</strong></p>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="docs/PRODUCT.en-US.md">Full product overview</a></p>
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
@@ -32,15 +33,31 @@ Snowfall (雪落) is a free, open-source desktop snow app for Windows: flakes la
 
 Snowfall is a downstream edition of [Frostline](https://github.com/Yvsleyen00941/Frostline), maintained and extended by ShiXiongZhiDao. Many thanks to **Yorben Vander Sleyen** for open-sourcing it! Full story: [product overview](docs/PRODUCT.en-US.md).
 
+## 🎄 Christmas mode
+
+The snow is the foundation; Christmas mode is the playground on top of it. It is **off by default** and turns on with a single switch in the *Christmas* tab or the tray menu. Once it is on:
+
+<p align="center"><a href="docs/christmas-mode.mp4"><img src="docs/christmas-mode.webp" alt="Animated preview of Snowfall's Christmas mode: snow falls behind two lit Christmas trees and strings of garlands while Santa and his reindeer fly past with gifts, the blizzard buries the desktop and a red plow clears the drift" width="760"></a></p>
+<p align="center"><em>▶ Looping preview — click to play the 30-second demo with sound (MP4). Real app capture; the interface is shown in Simplified Chinese.</em></p>
+
+- **Roll and throw snowballs from real drifts.** Drag across a snow pile to roll a ball that eats real snow and grows; release to leave it, or flick to throw it. Snowballs collide like billiards, and a hard enough throw shatters back into snow.
+- **Stack snowmen.** Three aligned, settled snowballs snap into a snowman.
+- **Hang garlands.** Click anchors along windows, the ground edge or the desktop, then pick one of four colour presets or a custom colour; bulbs resize and twinkle.
+- **Plant and resize Christmas trees.** One click plants a potted tree; drag it to move, scroll to scale from 0.6× to 10×.
+- **Send Santa.** One sleigh per screen drops six gifts you can click open.
+- **Pair it with Christmas folders.** Eight winter folder icon styles with one-click restore.
+- **Local and quiet.** Preferences live in `snowfall-christmas.json`; decorations are not saved across restarts and the mode makes no network requests.
+
 ## ✨ What it does
 
 - **Snow on every window.** Each window's top edge has its own snow, simulated column by column: it settles at a natural angle, rounds over the front edge in scalloped lobes, glints in the light and casts a soft shadow. Snow on a window behind another one stays hidden behind it, the way it would.
+- **A card-style panel.** The panel opens on a light bento board: a weather spotlight with a live snow line, plus tiles for the plow, clear, snooze, Christmas, folder styles and garland colours. The bottom dock gives one tap to *Bury*, *Send the plow* or *Settings & updates*; other views slide up as a sheet, and the app mark opens *About*.
+- **Christmas mode when you want it.** Off by default, one switch, no extra network requests — see the Christmas mode section above for the full playground.
 - **It gets deeper over time,** and faster while you're away. Frost creeps in from the screen corners when you've been gone a while.
-- **The plow.** Every hour by default (15 minutes to 3 hours in the panel), or whenever you press *Send the plow*, a little red plow drives along every ledge. It pushes a real heap of snow, throws powder off the blade, puffs exhaust and shoves the pile over the end of the window, away from the windows below.
-- **Bury my desktop.** A 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows over the corners. Then the plows roll in, with a big one for the ground.
+- **The plow.** Every hour by default (15 minutes to 3 hours in the panel), or whenever you press *Send the plow*, a little red plow drives along every ledge. It pushes a real heap of snow, throws powder off the blade, puffs exhaust and shoves the pile over the end of the window, away from the windows below. Deep banks are carved into a smooth ramp ahead of the blade instead of being sliced flat.
+- **Bury my desktop.** A 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows over the corners. The drifts stay until you send the plow or the regular interval arrives.
 - **Play with it.** Swipe the cursor through the snow on a ledge and it flies off. Fling a window and its snow is thrown off. Flakes swirl around the cursor.
 - **Clear and snooze.** Melt everything away, or pause the snow for 15 minutes, an hour or until tomorrow.
-- **Christmas folders.** Give folders a winter icon in eight styles: snowcap, fairy lights, gift wrap, cabin, frost, evergreen, candy cane and gingerbread. One click puts the original back.
 - **Every display.** One snow layer per screen, following displays as they're plugged in and out.
 - **Three languages, switched on the spot.** 简体中文, 繁體中文 and English; *Settings → Language* changes the whole interface, tray menu and native dialogs without a restart.
 - **Updates and an About tab.** The Windows installer checks GitHub Releases for signed updates, and downloads or installs only when you ask. The About tab holds the author's website, GitHub and Gitee links, the WeChat Official Account banner and a collapsed support block.
@@ -53,12 +70,19 @@ A quarter of an hour of snow and the 20-second blizzard. The windows in these pi
 | --- | --- |
 | ![Windows with snow along their top edges, frost in the corners](docs/cozy.webp) | ![Deep drifts along the bottom of the screen during the blizzard](docs/blizzard.webp) |
 
+Real app captures — the interface is in Simplified Chinese.
+
+| Santa over the snowy desktop | Plows clearing the drifts |
+| --- | --- |
+| ![Santa and his reindeer flying past twinkling garlands and Christmas trees above snow-covered windows, with the Snowfall README open in Simplified Chinese](docs/screenshot-snow.webp) | ![Red snowplows clearing deep drifts along window ledges and the screen bottom under Christmas garlands, with the Snowfall README open in Simplified Chinese](docs/screenshot-plows.webp) |
+
 ## 🚀 Quick start
 
 1. **Install and launch.** Run `Snowfall-Windows-x64-Setup-v<version>.exe`, or start the portable `.exe` directly. Snow starts on every display and the app takes its place in the notification area.
 2. **Open the panel.** Click the snowflake icon in the notification area. The switch at the top turns snow on or off.
 3. **Try the weather controls.** *Bury my desktop* starts the blizzard, *Send the plow* clears every ledge, *Clear snow* melts it all, and *Snooze* pauses for 15 minutes, an hour or until tomorrow.
-4. **Make it yours.** Decorate folders with eight winter styles, pick a quality level, switch the language, or turn *Launch at login* on or off under *Settings*.
+4. **Try Christmas mode.** Open the *Christmas* tab (or tick *Christmas mode* in the tray menu) and switch it on; the section above lists what you can do. It stays off until you turn it on.
+5. **Make it yours.** Decorate folders with eight winter styles, pick a quality level, switch the language, or turn *Launch at login* on or off under *Settings*.
 
 Full steps: [English user guide](docs/USER_GUIDE.en-US.md) · [简体中文用户教程](docs/USER_GUIDE.zh-CN.md) · [繁體中文使用手冊](docs/USER_GUIDE.zh-TW.md).
 
@@ -81,6 +105,7 @@ Snowfall reads the position and size of open windows only so the snow knows wher
 - **The installer is not Authenticode-signed.** SmartScreen or antivirus software may warn; download only from the official Releases page. Update manifests are signed separately and checked by the app before an update is downloaded.
 - **In-app updates belong to the installed Windows build.** Portable builds do not update themselves; they offer a button to open the Releases page so you can download a new version manually.
 - **Privacy is simple.** No account, no telemetry, no file uploads.
+- **Christmas mode is optional and local.** It stays off until you switch it on; its preferences are saved separately in `snowfall-christmas.json`, decorations themselves are not kept across restarts, and it makes no network requests.
 - **Snowfall is independent of Frostline.** It uses its own application identity and does not read or migrate old Frostline settings. Only the attribution on the About tab and in this documentation names Frostline.
 
 ## 🔧 Build from source
@@ -99,6 +124,14 @@ npm run dist:win         # Windows installer + portable .exe, written to dist/
 `npm run dist:win` expects a Windows host. The macOS build configuration is kept in `package.json` for upstream parity, but no official macOS package is published.
 
 Visual development helpers live in `dev/`: run `python3 dev/serve.py 5318` and open `http://localhost:5318/dev/harness.html` for the snow layer over draggable fake windows, or `dev/panel.html` for the panel preview. More details are in the [product overview](docs/PRODUCT.en-US.md).
+
+## 🔗 More from the author
+
+| Project | What it is |
+| --- | --- |
+| [FlipClock](https://github.com/ShiXiongZhiDao/FlipClock) | A mechanical split-flap clock for Windows that is also a real `.scr` screen saver, with custom themes, fonts and a tray-resident setup window. |
+| [PrivateVault](https://github.com/ShiXiongZhiDao/PrivateVault) | A local-first encrypted vault for files, photos and videos, with in-place previews and a portable single-file `.pvault` container. |
+| [ShiTab](https://github.com/ShiXiongZhiDao/ShiTab) | A privacy-first browser tab manager: stash a window's tabs into local groups, restore them in one click, and optionally sync through your own WebDAV folder. |
 
 ## 📄 License
 

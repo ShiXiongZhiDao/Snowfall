@@ -40,7 +40,11 @@
     "docs/PRODUCT.zh-TW.md",
     "docs/USER_GUIDE.en-US.md",
     "docs/USER_GUIDE.zh-CN.md",
-    "docs/USER_GUIDE.zh-TW.md"
+    "docs/USER_GUIDE.zh-TW.md",
+    "docs/christmas-mode.mp4",
+    "docs/christmas-mode.webp",
+    "docs/screenshot-plows.webp",
+    "docs/screenshot-snow.webp"
   ],
   "protectedUpstreamPaths": [
     "src/overlay/engine/",
