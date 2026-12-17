@@ -16,6 +16,7 @@ test('Snowfall package and installer identity is independent of Frostline', () =
   assert.equal(pkg.build.appId, 'com.shixiongzhidao.snowfall');
   assert.equal(pkg.build.productName, 'Snowfall');
   assert.equal(pkg.build.nsis.shortcutName, 'Snowfall');
+  assert.equal(pkg.build.nsis.menuCategory, 'ShiXiongZhiDao');
   assert.equal(pkg.build.nsis.artifactName, 'Snowfall-Windows-x64-Setup-v${version}.${ext}');
   assert.equal(pkg.build.portable.artifactName, 'Snowfall-Windows-x64-Portable-v${version}.${ext}');
   assert.equal(pkg.build.dmg.title, 'Snowfall');

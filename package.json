@@ -143,6 +143,7 @@
       "runAfterFinish": true,
       "createDesktopShortcut": false,
       "shortcutName": "Snowfall",
+      "menuCategory": "ShiXiongZhiDao",
       "artifactName": "Snowfall-Windows-x64-Setup-v${version}.${ext}"
     },
     "portable": {
