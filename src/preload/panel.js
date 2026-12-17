@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const { createTranslatorForLocale } = require('../snowfall/i18n');
 const { UPDATE_EVENTS, UPDATE_IPC } = require('../snowfall/update/constants');
+const { SHORTCUT_IPC, SHORTCUT_EVENTS } = require('../snowfall/shortcuts/constants');
 
 const CHANNELS = new Set(['panel:state', 'panel:shown']);
 let i18n = createTranslatorForLocale('en-US');
@@ -44,6 +45,16 @@ contextBridge.exposeInMainWorld('frost', {
     action: (name) => ipcRenderer.invoke('festive:action', name),
     onState: (cb) => { ipcRenderer.on('festive:state', (_e, data) => cb(data)); },
     onNotice: (cb) => { ipcRenderer.on('festive:notice', (_e, data) => cb(data)); },
+  },
+  // snowfall: global shortcut bindings. The renderer only names an action and
+  // an accelerator; main validates, checks conflicts and registers.
+  shortcuts: {
+    getState: () => ipcRenderer.invoke(SHORTCUT_IPC.GET_STATE),
+    set: (action, accelerator) => ipcRenderer.invoke(SHORTCUT_IPC.SET, action, accelerator),
+    clear: (action) => ipcRenderer.invoke(SHORTCUT_IPC.CLEAR, action),
+    reset: () => ipcRenderer.invoke(SHORTCUT_IPC.RESET),
+    capture: (active) => ipcRenderer.invoke(SHORTCUT_IPC.CAPTURE, !!active),
+    onState: (cb) => { ipcRenderer.on(SHORTCUT_EVENTS.STATE, (_e, state) => cb(state)); },
   },
   update: {
     getState: () => ipcRenderer.invoke(UPDATE_IPC.GET_STATE),

@@ -328,18 +328,19 @@ class FestiveController {
     return { ok: true, notice: '' };
   }
 
-  sendSanta() {
-    if (!this.enabled()) return this._deny('mode-off');
-    if (this.paused()) return this._deny('snow-paused');
+  sendSanta(options = {}) {
+    const silent = !!(options && options.silent);
+    if (!this.enabled()) return this._deny('mode-off', silent);
+    if (this.paused()) return this._deny('snow-paused', silent);
     const aggregate = this.aggregateStatus();
     // A flying Santa per display must not be silently swallowed.
-    if (aggregate.santaFlying) return this._deny('santa-in-flight');
+    if (aggregate.santaFlying) return this._deny('santa-in-flight', silent);
     for (const id of this.displayIds()) this.send(id, 'festive:command', { type: 'festive:send-santa' });
     return { ok: true, notice: '' };
   }
 
-  _deny(notice) {
-    this.notice(notice);
+  _deny(notice, silent = false) {
+    this.notice(notice, { silent });
     return { ok: false, notice };
   }
 
@@ -489,13 +490,13 @@ class FestiveController {
     return out;
   }
 
-  notice(code) {
+  notice(code, { silent = false } = {}) {
     if (!NOTICES.includes(code)) return;
     this.lastNotice = code;
     // Overlays and the panel both need the localized notice; the panel shows it
     // as a toast, so a denied action is never silently swallowed.
     this.broadcast('festive:notice', { code });
-    if (typeof this.onNotice === 'function') this.onNotice(code);
+    if (!silent && typeof this.onNotice === 'function') this.onNotice(code);
   }
 
   // ---------------------------------------------------------------- lifecycle

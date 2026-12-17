@@ -61,7 +61,7 @@ By default snow is **on**, launch at login is **on**, the plow interval is **60 
 
 **The plow.** A little red snowplow drives along every ledge on a schedule — every hour by default, adjustable from 15 minutes to 3 hours in the panel — or immediately when you press *Send the plow*. It pushes a real heap of snow, throws powder off the blade, puffs exhaust and shoves the pile over the end of the window, away from the windows below. Deep banks are shaped into a smooth ramp ahead of the blade instead of being sliced flat.
 
-**Bury my desktop.** A 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows over the corners. The drifts stay until you send the plow or the regular interval arrives.
+**Bury my desktop.** A 20-second blizzard: the screen fills with snow, drifts pile up along the bottom and frost grows over the corners. Trigger it again to stack another storm onto the existing drift; a few storms in a row can bury the whole screen, and *Clear snow* resets the stack. The drifts stay until you send the plow or the regular interval arrives.
 
 **Play with it.** Swiping the cursor through snow on a ledge sends it flying, flinging a window throws its snow off, and flakes swirl around the cursor. Both interactions have their own switches in Settings.
 

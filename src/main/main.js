@@ -1,6 +1,6 @@
 'use strict';
 const {
-  app, BrowserWindow, Tray, Menu, screen, ipcMain, powerMonitor, nativeImage, dialog, shell,
+  app, BrowserWindow, Tray, Menu, screen, ipcMain, powerMonitor, nativeImage, dialog, shell, globalShortcut,
 } = require('electron');
 const path = require('path');
 const { Store } = require('./store');
@@ -25,6 +25,14 @@ const { FestiveController, FestivePreferences } = require('../snowfall/festive/m
 // to refresh; this module re-creates the Snowfall-owned desktop.ini and
 // re-notifies asynchronously so Explorer drops its cached desktop icon.
 const { refreshFolderIcons } = require('../snowfall/folders/refresh');
+// snowfall: global keyboard shortcuts live in src/snowfall/shortcuts; main owns
+// registration and maps each fixed action to an existing command.
+const { ShortcutPreferences } = require('../snowfall/shortcuts/preferences');
+const { ShortcutService } = require('../snowfall/shortcuts/service');
+const { SHORTCUT_IPC, SHORTCUT_EVENTS } = require('../snowfall/shortcuts/constants');
+const { SNOOZE_SHORTCUT_MINUTES, snoozeShortcutCommand } = require('../snowfall/shortcuts/actions');
+// snowfall: the Bento weather card reads when the current blizzard ends.
+const { BURY_MS } = require('../snowfall/panel-bento/hero-state');
 
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -45,6 +53,7 @@ if (isMac && app.dock) app.dock.hide();
 let settings, state, folders, localeManager;
 let updateService = null;
 let festiveController = null;
+let shortcutService = null;
 let updateTrayKey = '';
 let tray = null;
 let panel = null;
@@ -53,6 +62,9 @@ let panelVisibleSince = 0;
 let dialogOpen = false;
 const overlays = new Map(); // displayId -> { win, display, stats }
 let quitting = false;
+// snowfall: wall-clock end of the running blizzard; 0 when no storm is active.
+let buryUntil = 0;
+let buryTimer = null;
 
 // ------------------------------------------------------------------ helpers
 const now = () => Date.now();
@@ -81,6 +93,7 @@ function runtimeState() {
     enabled: settings.get('enabled'),
     snoozedUntil: state.get('snoozedUntil'),
     nextPlowAt: state.get('nextPlowAt'),
+    buryUntil,
   };
 }
 
@@ -209,6 +222,22 @@ function command(type, extra = {}) {
   broadcast('overlay:command', { type, ...extra });
 }
 
+function beginBlizzard() {
+  buryUntil = now() + BURY_MS;
+  if (buryTimer) clearTimeout(buryTimer);
+  buryTimer = setTimeout(() => {
+    buryTimer = null;
+    buryUntil = 0;
+    pushStateToPanel();
+  }, BURY_MS + 50);
+  if (buryTimer.unref) buryTimer.unref();
+}
+
+function endBlizzard() {
+  if (buryTimer) { clearTimeout(buryTimer); buryTimer = null; }
+  buryUntil = 0;
+}
+
 function setSnooze(minutes) {
   let until;
   if (minutes === 'tomorrow') {
@@ -220,6 +249,7 @@ function setSnooze(minutes) {
     until = now() + Number(minutes) * 60000;
   }
   state.set('snoozedUntil', until);
+  endBlizzard();
   command('snooze');
   // snowfall: a snooze pauses Christmas mode (festive objects hide, Santa ends).
   if (festiveController) festiveController.onSnowPaused(true);
@@ -242,11 +272,16 @@ function action(name, arg) {
   switch (name) {
     case 'bury':
       if (!isActive()) wake();
+      beginBlizzard();
       command('bury');
+      // keep the card and any other listener in step with the new storm state
+      pushStateToPanel();
       break;
     case 'clear':
+      endBlizzard();
       command('clear');
-      // snowfall: Clear Snow melts the snow objects; garlands and gifts stay.
+      // snowfall: clear also ends a running storm, so the weather card must hear about it at once.
+      pushStateToPanel();
       break;
     case 'clearDecorations':
       if (festiveController) festiveController.onClearDecorations();
@@ -255,7 +290,7 @@ function action(name, arg) {
       if (festiveController) festiveController.makeSnowball();
       break;
     case 'sendSanta':
-      if (festiveController) festiveController.sendSanta();
+      if (festiveController) festiveController.sendSanta({ silent: !!(arg && arg.silent) });
       break;
     case 'placeGarland':
       if (festiveController) festiveController.startPlacement();
@@ -287,6 +322,7 @@ function applySetting(key, value) {
   if (key === 'enabled') {
     if (value) wake();
     else {
+      endBlizzard();
       command('snooze');
       // snowfall: snow off pauses Christmas mode exactly like a snooze.
       if (festiveController) festiveController.onSnowPaused(true);
@@ -388,12 +424,38 @@ function onUpdateState(updateState) {
 }
 
 function hidePanel() {
+  if (shortcutService) shortcutService.capture(false);
   if (panel && panel.isVisible()) panel.hide();
 }
 
 function togglePanel() {
   if (panel && panel.isVisible()) hidePanel();
   else showPanel();
+}
+
+// snowfall: one handler per fixed shortcut action, reusing the same commands as
+// the panel and tray so state stays in a single place.
+function shortcutHandlers() {
+  return {
+    togglePanel: () => togglePanel(),
+    toggleSnow: () => applySetting('enabled', !settings.get('enabled')),
+    bury: () => action('bury'),
+    plow: () => action('plow'),
+    clear: () => action('clear'),
+    snooze: () => {
+      const cmd = snoozeShortcutCommand({
+        enabled: settings.get('enabled'),
+        snoozing: isSnoozed(),
+      });
+      if (cmd === 'snooze') action('snooze', SNOOZE_SHORTCUT_MINUTES);
+      else if (cmd === 'wake') action('wake');
+    },
+    santa: () => {
+      // A denied request stays silent while the panel is closed.
+      const silent = !(panel && panel.isVisible());
+      action('sendSanta', { silent });
+    },
+  };
 }
 
 // ------------------------------------------------------------------ tray
@@ -681,6 +743,13 @@ function registerIpc() {
     refreshFolderIcons((results || []).filter((r) => r && r.ok).map((r) => r.path));
     return results;
   });
+  // snowfall: global shortcut bindings. The renderer can only name one of the
+  // fixed actions and a canonical accelerator; main validates and registers it.
+  ipcMain.handle(SHORTCUT_IPC.GET_STATE, () => shortcutService.state());
+  ipcMain.handle(SHORTCUT_IPC.SET, (_e, action, accelerator) => shortcutService.setShortcut(action, accelerator));
+  ipcMain.handle(SHORTCUT_IPC.CLEAR, (_e, action) => shortcutService.clearShortcut(action));
+  ipcMain.handle(SHORTCUT_IPC.RESET, () => shortcutService.resetDefaults());
+  ipcMain.handle(SHORTCUT_IPC.CAPTURE, (_e, active) => shortcutService.capture(!!active));
 }
 
 // ------------------------------------------------------------------ dev remote control
@@ -765,8 +834,19 @@ app.whenReady().then(() => {
     isSnowActive: isActive,
     // snowfall: a denied action raises a localized toast in the panel, so a
     // repeated request at a cap is never silently swallowed.
-    onNotice: (code) => send(panel, 'festive:notice', { code }),
+    onNotice: (code) => { send(panel, 'festive:notice', { code }); },
   });
+  // snowfall: register the saved global shortcuts after the actions and the
+  // festive controller exist, so each key can drive the existing command.
+  const shortcutPreferences = new ShortcutPreferences({ userDataDir: userData });
+  shortcutService = new ShortcutService({
+    preferences: shortcutPreferences,
+    globalShortcut,
+    platform: process.platform,
+    handlers: shortcutHandlers(),
+    onStateChange: (state) => { if (panelLoaded) send(panel, SHORTCUT_EVENTS.STATE, state); },
+  });
+  shortcutService.start();
   // A persisted "on" state starts the layer on already-open overlays.
   if (festiveController.enabled()) {
     broadcast('festive:command', { type: 'festive:mode', enabled: true });
@@ -800,6 +880,7 @@ app.on('second-instance', showPanel);
 app.on('window-all-closed', (e) => { if (!quitting) e.preventDefault(); });
 app.on('before-quit', () => {
   quitting = true;
+  if (shortcutService) shortcutService.dispose();
   if (festiveController) {
     festiveController.onSuspend();
     festiveController.dispose();

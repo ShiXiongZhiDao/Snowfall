@@ -190,6 +190,15 @@ test('a denied Santa request raises a localized notice instead of silence', () =
   assert.deepEqual(h.notices, ['mode-off']);
 });
 
+test('a silent Santa request still denies but leaves the panel out of it', () => {
+  const h = harness();
+  h.controller.setEnabled(false);
+  assert.equal(h.controller.sendSanta({ silent: true }).notice, 'mode-off');
+  assert.deepEqual(h.notices, []);
+  // The overlay broadcast is unchanged so the scene still sees the denial.
+  assert.equal(h.statuses.some((entry) => entry.channel === 'festive:notice' && entry.payload.code === 'mode-off'), true);
+});
+
 test('an anchor flow builds a garland on the bound display', () => {
   const h = harness();
   h.controller.setEnabled(true);
