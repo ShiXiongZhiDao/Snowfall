@@ -21,7 +21,9 @@ Windows 10/11 x64。二選一：
 | 安裝版 | `Snowfall-Windows-x64-Setup-v<版本號>.exe` | 為目前使用者安裝；可在應用程式內從 GitHub Releases 檢查並安裝更新 | [GitHub Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) |
 | 可攜版 | `Snowfall-Windows-x64-Portable-v<版本號>.exe` | 免安裝直接執行；新版本需手動下載 | [GitHub Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) |
 
-`<版本號>` 請以 [Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) 頁面為準。安裝檔未做 Authenticode 簽章，Windows SmartScreen 或防毒軟體可能會提示；請只從官方 Releases 頁面下載。
+`<版本號>` 請以 [Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) 頁面為準。安裝檔未做 Authenticode 簽章，Windows SmartScreen 或防毒軟體可能會提示；請優先從官方管道下載。
+
+國內網盤：[夸克網盤](https://pan.quark.cn/s/5bb8a73e20c6)（提取碼 PBUm）· [百度網盤](https://pan.baidu.com/s/1uJVV-1O7mm7NOP9Ddyoqcg)（提取碼 rjmv）。
 
 雪落目前只發佈 Windows x64 官方版本。macOS 由上游 Frostline 專案支援；雪落原始碼保留了 macOS 建置設定，但尚未發佈官方 macOS 安裝檔。
 

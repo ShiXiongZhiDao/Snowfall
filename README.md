@@ -21,7 +21,9 @@ Windows 10/11 x64. Pick one:
 | Installer | `Snowfall-Windows-x64-Setup-v<version>.exe` | Installs for the current user; keeps itself up to date from GitHub Releases | [GitHub Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) |
 | Portable | `Snowfall-Windows-x64-Portable-v<version>.exe` | Runs without installing; new versions are downloaded manually | [GitHub Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) |
 
-`<version>` is the release number shown on the [Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) page. The installer is not Authenticode-signed, so Windows SmartScreen or antivirus software may warn; download only from the official Releases page.
+`<version>` is the release number shown on the [Releases](https://github.com/ShiXiongZhiDao/Snowfall/releases/latest) page. The installer is not Authenticode-signed, so Windows SmartScreen or antivirus software may warn; prefer the official channels.
+
+China mirrors: [Quark Drive](https://pan.quark.cn/s/5bb8a73e20c6) (code PBUm) · [Baidu Drive](https://pan.baidu.com/s/1uJVV-1O7mm7NOP9Ddyoqcg) (code rjmv).
 
 Snowfall currently publishes an official build for Windows x64 only. macOS is supported by the upstream Frostline project; Snowfall keeps the macOS build configuration in source but does not publish an official macOS package yet.
 
